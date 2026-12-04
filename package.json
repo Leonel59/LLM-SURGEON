@@ -1,6 +1,6 @@
 {
   "name": "llm-surgeon",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Surgical local AI hardware diagnostic CLI, GQA KV-Cache physics simulator, and real-time token benchmark (0 dependencies, 0 telemetry, Zero-Trust auditable).",
   "type": "module",
   "main": "src/index.js",
