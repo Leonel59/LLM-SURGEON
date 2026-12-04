@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LLM-SURGEON v2.0 — Surgical Local AI Hardware Diagnostic &amp; GQA KV-Cache Physics Engine</title>
+  <meta name="description" content="Zero-dependency terminal diagnostic engine, GQA KV-Cache physics simulator, and real-time token cadence benchmark for local AI models." />
+  <meta property="og:title" content="LLM-SURGEON v2.0 — Surgical Local AI Hardware Diagnostic CLI" />
+  <meta property="og:description" content="Inspect NVML, SMBIOS/CIM, sysctl &amp; WDDM at driver level. Simulate GQA KV-Cache physics &amp; benchmark Ollama / LM Studio with 0 npm dependencies." />
+  <meta property="og:image" content="./screenshots/github-social-preview.jpg" />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg-void: #040706;
+      --bg-surface: #090f0d;
+      --bg-card: #0c1411;
+      --bg-card-hover: #101b17;
+      --bg-code: #060a09;
+      --border-subtle: rgba(16, 185, 129, 0.18);
+      --border-strong: rgba(16, 185, 129, 0.45);
+      --border-cyan: rgba(34, 211, 238, 0.35);
+      --text-primary: #ecfdf5;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-green: #10b981;
+      --accent-phosphor: #00ff9d;
+      --accent-cyan: #22d3ee;
+      --accent-amber: #f59e0b;
+      --accent-red: #f43f5e;
+      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", "Fira Code", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-glow: 0 0 32px rgba(16, 185, 129, 0.12);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 18% 0%, rgba(16, 185, 129, 0.10) 0%, transparent 42%),
+        radial-gradient(circle at 82% 8%, rgba(34, 211, 238, 0.08) 0%, transparent 38%),
+        linear-gradient(to right, rgba(16, 185, 129, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(4, 7, 6, 0.85);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+    }
+
+    .brand-pulse {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-phosphor);
+      box-shadow: 0 0 10px var(--accent-phosphor);
+      animation: pulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-phosphor);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--accent-green);
+      color: #03120b;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.35);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 72px 0 56px;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid var(--border-cyan);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-family: var(--font-mono);
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #ffffff 0%, var(--accent-phosphor) 55%, var(--accent-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      color: var(--text-secondary);
+      max-width: 780px;
+      margin: 0 auto 28px;
+      font-weight: 400;
+    }
+
+    .badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 6px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-phosphor);
+    }
+
+    .badge-dot.cyan { background: var(--accent-cyan); }
+    .badge-dot.amber { background: var(--accent-amber); }
+
+    /* Interactive Command Box */
+    .cmd-box-wrap {
+      max-width: 560px;
+      margin: 0 auto 28px;
+    }
+
+    .cmd-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-code);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 12px 10px 18px;
+      box-shadow: var(--shadow-glow);
+      gap: 12px;
+    }
+
+    .cmd-text {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      color: var(--accent-phosphor);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .cmd-prompt {
+      color: var(--text-muted);
+      user-select: none;
+    }
+
+    .copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--accent-phosphor);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent-green);
+      color: #03120b;
+      border-color: var(--accent-green);
+    }
+
+    .copy-btn.copied {
+      background: var(--accent-cyan);
+      color: #041014;
+      border-color: var(--accent-cyan);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent-green);
+      color: #03120b;
+      border-color: var(--accent-green);
+      box-shadow: 0 0 24px rgba(16, 185, 129, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-phosphor);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-color: var(--border-cyan);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(34, 211, 238, 0.1);
+      border-color: var(--accent-cyan);
+      transform: translateY(-1px);
+    }
+
+    /* Sections */
+    section {
+      padding: 64px 0;
+      border-top: 1px solid rgba(16, 185, 129, 0.1);
+    }
+
+    .section-header {
+      margin-bottom: 38px;
+    }
+
+    .section-tag {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-cyan);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .section-title {
+      font-family: var(--font-mono);
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      max-width: 720px;
+      font-size: 1rem;
+    }
+
+    /* 6 Surgical Capability Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-green), var(--accent-cyan));
+      opacity: 0.4;
+      transition: opacity 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    .card-num {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-phosphor);
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 9px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .card p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+    }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent-cyan);
+      background: rgba(34, 211, 238, 0.07);
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    /* Interactive Comparison Table */
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pill-btn.active, .pill-btn:hover {
+      border-color: var(--accent-green);
+      color: var(--accent-phosphor);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 760px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 14px 16px;
+      text-align: center;
+      border-bottom: 1px solid rgba(16, 185, 129, 0.1);
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    thead th {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      background: rgba(6, 10, 9, 0.9);
+      border-bottom: 1px solid var(--border-strong);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    thead th.col-surgeon, tbody td.col-surgeon {
+      background: rgba(16, 185, 129, 0.08);
+      border-left: 1px solid var(--border-subtle);
+      color: var(--accent-phosphor);
+      font-family: var(--font-mono);
+      font-weight: 700;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .status-yes {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-phosphor);
+      background: rgba(16, 185, 129, 0.12);
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .status-no {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(100, 116, 139, 0.12);
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    .status-partial {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-amber);
+      background: rgba(245, 158, 11, 0.12);
+      padding: 3px 8px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    /* Screenshots Gallery */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .shot-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shot-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent-cyan);
+    }
+
+    .shot-thumb {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #020403;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .shot-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+
+    .shot-card:hover .shot-thumb img {
+      transform: scale(1.03);
+    }
+
+    .shot-zoom-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: rgba(4, 7, 6, 0.85);
+      color: var(--accent-cyan);
+      border: 1px solid var(--border-cyan);
+      padding: 4px 9px;
+      border-radius: 4px;
+    }
+
+    .shot-meta {
+      padding: 16px 18px;
+    }
+
+    .shot-meta h3 {
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .shot-meta p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(2, 5, 4, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-inner {
+      position: relative;
+      max-width: 1080px;
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+    }
+
+    .lightbox-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .lightbox-title {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--accent-phosphor);
+    }
+
+    .lightbox-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .lb-btn {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .lb-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    .lightbox-img-wrap {
+      max-height: 75vh;
+      overflow: auto;
+      border-radius: var(--radius-sm);
+      background: #000;
+      text-align: center;
+    }
+
+    .lightbox-img-wrap img {
+      max-width: 100%;
+      height: auto;
+      display: inline-block;
+    }
+
+    /* Multi-platform Installation Tabs */
+    .tabs-container {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .tabs-header {
+      display: flex;
+      flex-wrap: wrap;
+      background: var(--bg-code);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 8px 12px 0;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border: 1px solid transparent;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--accent-phosphor);
+      border-color: var(--border-subtle);
+    }
+
+    .tab-panel {
+      display: none;
+      padding: 26px;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .install-note {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-bottom: 16px;
+    }
+
+    .code-block-wrap {
+      position: relative;
+      background: var(--bg-code);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .code-block-wrap:last-child {
+      margin-bottom: 0;
+    }
+
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    pre {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      overflow-x: auto;
+      line-height: 1.65;
+    }
+
+    .code-comment {
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 40px 0 56px;
+      color: var(--text-secondary);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent-phosphor);
+    }
+
+    @media (max-width: 768px) {
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding: 48px 0 40px;
+      }
+      .cmd-box {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .copy-btn {
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-pulse" aria-hidden="true"></span>
+        <span>LLM-SURGEON <span style="color: var(--accent-cyan);">v2.0</span></span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#capabilities" data-i18n="nav_capabilities">Capabilities</a>
+        <a href="#comparison" data-i18n="nav_comparison">Comparison</a>
+        <a href="#screenshots" data-i18n="nav_screenshots">Screenshots</a>
+        <a href="#install" data-i18n="nav_install">Install</a>
+      </nav>
+
+      <div class="lang-toggle" role="group" aria-label="Language Selector">
+        <button type="button" class="lang-btn active" id="btn-lang-en" onclick="setLanguage('en')">EN</button>
+        <button type="button" class="lang-btn" id="btn-lang-es" onclick="setLanguage('es')">ES</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero" style="border-top: none;">
+      <div class="container">
+        <div class="hero-eyebrow" data-i18n="hero_eyebrow">
+          Zero-Trust Local AI Hardware Radiography
+        </div>
+
+        <h1>LLM-SURGEON v2.0</h1>
+
+        <p class="hero-subtitle" data-i18n="hero_subtitle">
+          Surgical Local AI Hardware Diagnostic &amp; GQA KV-Cache Physics Engine
+        </p>
+
+        <div class="badges-row">
+          <span class="badge"><span class="badge-dot"></span><span data-i18n="badge_mit">MIT License</span></span>
+          <span class="badge"><span class="badge-dot"></span><span data-i18n="badge_deps">0 NPM Dependencies</span></span>
+          <span class="badge"><span class="badge-dot cyan"></span><span data-i18n="badge_offline">Zero-Telemetry / Offline</span></span>
+          <span class="badge"><span class="badge-dot amber"></span><span data-i18n="badge_sec">CWE-78 Zero-Trust Verified</span></span>
+        </div>
+
+        <div class="cmd-box-wrap">
+          <div class="cmd-box">
+            <div class="cmd-text">
+              <span class="cmd-prompt">$</span>
+              <code id="hero-cmd">npx llm-surgeon</code>
+            </div>
+            <button type="button" class="copy-btn" onclick="copyText('npx llm-surgeon', this)" data-i18n="btn_copy">
+              Copy
+            </button>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href="https://github.com/Leonel59/LLM-SURGEON" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="btn_github">
+            GitHub Repository
+          </a>
+          <a href="https://www.npmjs.com/package/llm-surgeon" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" data-i18n="btn_npm">
+            npm Package
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Surgical Capability Cards -->
+    <section id="capabilities">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="cap_tag">// ARCHITECTURE &amp; SURGICAL TELEMETRY</span>
+          <h2 class="section-title" data-i18n="cap_title">Six Engines. Zero Guesswork.</h2>
+          <p class="section-desc" data-i18n="cap_desc">
+            Built with 100% native Node.js modules to inspect physical silicon, compute exact GQA KV-Cache footprints, and benchmark real local runtimes.
+          </p>
+        </div>
+
+        <div class="cards-grid">
+          <article class="card">
+            <span class="card-num">01 // PROBE</span>
+            <h3 data-i18n="c1_title">Driver &amp; Register-Level Hardware Telemetry</h3>
+            <p data-i18n="c1_desc">
+              Queries physical hardware directly via NVML (nvidia-smi), SMBIOS/CIM, macOS sysctl, and WDDM using strictly allowlisted execFileSync calls without shell injection risk.
+            </p>
+            <div class="card-tags">
+              <span class="card-tag">NVML</span>
+              <span class="card-tag">SMBIOS/CIM</span>
+              <span class="card-tag">sysctl</span>
+              <span class="card-tag">WDDM</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="card-num">02 // VRAM</span>
+            <h3 data-i18n="c2_title">Real Free VRAM vs Parasitic Desktop Apps</h3>
+            <p data-i18n="c2_desc">
+              Separates total GPU memory from live free VRAM by detecting WDDM desktop processes (browsers, overlays, Electron apps) and compares Current State vs Clean Surgical Mode.
+            </p>
+            <div class="card-tags">
+              <span class="card-tag">Live vs Clean</span>
+              <span class="card-tag">WDDM Audit</span>
+              <span class="card-tag">MiB Precision</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="card-num">03 // MEMORY</span>
+            <h3 data-i18n="c3_title">Dual-Channel RAM Topology &amp; iGPU UMA</h3>
+            <p data-i18n="c3_desc">
+              Reads physical DIMM topology to calculate exact DDR4/DDR5/Unified memory bandwidth (GB/s), isolates iGPU UMA framebuffer reservations, and runs a live memory micro-benchmark.
+            </p>
+            <div class="card-tags">
+              <span class="card-tag">Dual-Channel GB/s</span>
+              <span class="card-tag">iGPU UMA</span>
+              <span class="card-tag">AVX2 / NEON</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="card-num">04 // PHYSICS</span>
+            <h3 data-i18n="c4_title">Exact GQA KV-Cache &amp; Context Curves</h3>
+            <p data-i18n="c4_desc">
+              Computes exact Grouped-Query Attention (GQA) KV-Cache growth from 4K to 32K context across FP16 and Q8_0, calculating optimal n_gpu_layers and CPU/GPU partial offloading.
+            </p>
+            <div class="card-tags">
+              <span class="card-tag">4K -&gt; 32K</span>
+              <span class="card-tag">FP16 vs Q8_0</span>
+              <span class="card-tag">n_gpu_layers</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="card-num">05 // CATALOG</span>
+            <h3 data-i18n="c5_title">Curated Artificial Analysis SOTA Catalog</h3>
+            <p data-i18n="c5_desc">
+              Replaces chaotic 500-model dumps with curated SOTA leaders ranked by Artificial Analysis Progress &amp; Openness Index across Tiny (&lt;=4B), Small (4B-40B), Medium (40B-150B), and Large (&gt;150B).
+            </p>
+            <div class="card-tags">
+              <span class="card-tag">Tiny &lt;=4B</span>
+              <span class="card-tag">Small 4B-40B</span>
+              <span class="card-tag">Medium 40B-150B</span>
+              <span class="card-tag">Large &gt;150B</span>
+            </div>
+          </article>
+
+          <article class="card">
+            <span class="card-num">06 // LAB</span>
+            <h3 data-i18n="c6_title">Interactive Cadence Simulator &amp; Live Benchmark</h3>
+            <p data-i18n="c6_desc">
+              Streams real-time token cadence (ms/tok) and head-to-head model duels in your terminal, plus live TTFT, prefill, decode, and peak VRAM benchmarks against local Ollama and LM Studio.
+            </p>
+            <div class="card-tags">
+              <span class="card-tag">ms/tok Simulator</span>
+              <span class="card-tag">Ollama</span>
+              <span class="card-tag">LM Studio</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Comparison Table -->
+    <section id="comparison">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="cmp_tag">// ECOSYSTEM BENCHMARK MATRIX</span>
+          <h2 class="section-title" data-i18n="cmp_title">Why LLM-SURGEON?</h2>
+          <p class="section-desc" data-i18n="cmp_desc">
+            Combining web curation with native driver-level probing and physics simulation in a zero-dependency CLI.
+          </p>
+        </div>
+
+        <div class="table-controls">
+          <div class="filter-pills" role="group" aria-label="Comparison Filter">
+            <button type="button" class="pill-btn active" onclick="filterTable('all', this)" data-i18n="filter_all">All 8 Metrics</button>
+            <button type="button" class="pill-btn" onclick="filterTable('hardware', this)" data-i18n="filter_hw">Hardware &amp; Physics</button>
+            <button type="button" class="pill-btn" onclick="filterTable('bench', this)" data-i18n="filter_bench">Catalog &amp; Benchmarks</button>
+            <button type="button" class="pill-btn" onclick="filterTable('sec', this)" data-i18n="filter_sec">Security &amp; Offline</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="comparison-table">
+            <thead>
+              <tr>
+                <th data-i18n="th_feature">Capability / Feature</th>
+                <th>CanIRun.ai (Web)</th>
+                <th>llmfit (CLI)</th>
+                <th>Artificial Analysis (Web)</th>
+                <th class="col-surgeon">LLM-Surgeon v2.0 (CLI)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-cat="bench">
+                <td data-i18n="r1_feat">Curated SOTA Sections (No 500-model dump)</td>
+                <td><span class="status-yes">[YES]</span></td>
+                <td><span class="status-no">[NO]</span></td>
+                <td><span class="status-yes">[YES]</span></td>
+                <td class="col-surgeon">[YES // 7 SECTIONS]</td>
+              </tr>
+              <tr data-cat="hardware">
+                <td data-i18n="r2_feat">Live Free VRAM vs WDDM Parasitic App Detection</td>
+                <td><span class="status-no">[NO]</span></td>
+                <td><span class="status-partial">[PARTIAL]</span></td>
+                <td><span class="status-no">[NO]</span></td>
+                <td class="col-surgeon">[YES // LIVE vs CLEAN]</td>
+              </tr>
+              <tr data-cat="hardware">
+                <td data-i18n="r3_feat">SMBIOS Dual-Channel + iGPU UMA RAM Analysis</td>
+                <td><span class="status-no">[NO]</span></td>
+                <td><span class="status-no">[NO]</span></td>
+                <td><span class="status-no">[NO]</span></td>
+                <td class="col-surgeon">[YES // EXACT GB/s]</td>
+              </tr>
+              <tr data-cat="hardware">
+                <td data-i18n="r4_feat">GQA KV-Cache Math &amp; 4K-&gt;32K Context Curve</td>
+                <td><span class="status-no">[NO]</span></td>
+                <td><span class="status-partial">[PARTIAL]</span></td>
+                <td><span class="status-no">[NO]</span></td>
+                <td class="col-surgeon">[YES // FP16 vs Q8_0]</td>
+              </tr>
+              <tr data-cat="bench">
+                <td data-i18n="r5_feat">Artificial Analysis (Tiny / Small / Medium / Large)</td>
+                <td><span class="status-no">[NO]</span></td>
+                <td><span class="status-no">[NO]</span></td>
+                <td><span class="status-yes">[YES]</span></td>
+                <td class="col-surgeon">[YES // MAPPED TO PC]</td>
+              </tr>
+              <tr data-cat="bench">
+                <td data-i18n="r6_feat">Interactive Live Token Cadence Simulator (ms/tok)</td>
+                <td><span class="status-no">[NO]</span></td>
+                <td><span class="status-no">[NO]</span></td>
+                <td><span class="status-no">[NO]</span></td>
+                <td class="col-surgeon">[YES // 28 MODELS + DUELS]</td>
+              </tr>
+              <tr data-cat="bench">
+                <td data-i18n="r7_feat">Live Speed Benchmark on Local Ollama / LM Studio</td>
+                <td><span class="status-no">[NO]</span></td>
+                <td><span class="status-no">[NO]</span></td>
+                <td><span class="status-no">[NO]</span></td>
+                <td class="col-surgeon">[YES // TTFT + VRAM PEAK]</td>
+              </tr>
+              <tr data-cat="sec">
+                <td data-i18n="r8_feat">Zero NPM Dependencies &amp; Zero Outbound Network</td>
+                <td><span class="status-no">[N/A]</span></td>
+                <td><span class="status-yes">[YES]</span></td>
+                <td><span class="status-no">[N/A]</span></td>
+                <td class="col-surgeon">[YES // SHA-256 VERIFIED]</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Terminal Screenshots Gallery -->
+    <section id="screenshots">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="gal_tag">// REAL TERMINAL OUTPUT</span>
+          <h2 class="section-title" data-i18n="gal_title">Surgical Diagnostic Views</h2>
+          <p class="section-desc" data-i18n="gal_desc">
+            Click any terminal capture below to inspect the high-resolution output in the lightbox viewer.
+          </p>
+        </div>
+
+        <div class="gallery-grid">
+          <div class="shot-card" onclick="openLightbox(0)">
+            <div class="shot-thumb">
+              <img src="./screenshots/01-scanner-and-hardware.png" alt="ASCII Biometric Scanner and Hardware Radiography" loading="lazy" />
+              <span class="shot-zoom-badge" data-i18n="zoom_hint">Click to zoom</span>
+            </div>
+            <div class="shot-meta">
+              <h3 data-i18n="s1_title">01 // Scanner &amp; Hardware Radiography</h3>
+              <p data-i18n="s1_desc">NVML, WDDM parasitic VRAM detection, SMBIOS Dual-Channel bandwidth, and iGPU UMA audit.</p>
+            </div>
+          </div>
+
+          <div class="shot-card" onclick="openLightbox(1)">
+            <div class="shot-thumb">
+              <img src="./screenshots/02-sota-diagnostic-cards.png" alt="Section-Based SOTA Diagnostic Cards" loading="lazy" />
+              <span class="shot-zoom-badge" data-i18n="zoom_hint">Click to zoom</span>
+            </div>
+            <div class="shot-meta">
+              <h3 data-i18n="s2_title">02 // SOTA Diagnostic Cards</h3>
+              <p data-i18n="s2_desc">Segmented VRAM bar, 4K-32K context degradation curve, and exact runtime flags.</p>
+            </div>
+          </div>
+
+          <div class="shot-card" onclick="openLightbox(2)">
+            <div class="shot-thumb">
+              <img src="./screenshots/03-artificial-analysis-leaderboard.png" alt="Artificial Analysis Leaderboard vs Hardware" loading="lazy" />
+              <span class="shot-zoom-badge" data-i18n="zoom_hint">Click to zoom</span>
+            </div>
+            <div class="shot-meta">
+              <h3 data-i18n="s3_title">03 // Artificial Analysis Leaderboard</h3>
+              <p data-i18n="s3_desc">Multi-scale SOTA ranking cross-referenced against your machine's exact VRAM and RAM budget.</p>
+            </div>
+          </div>
+
+          <div class="shot-card" onclick="openLightbox(3)">
+            <div class="shot-thumb">
+              <img src="./screenshots/04-interactive-lab.png" alt="Interactive Laboratory and Token Simulator" loading="lazy" />
+              <span class="shot-zoom-badge" data-i18n="zoom_hint">Click to zoom</span>
+            </div>
+            <div class="shot-meta">
+              <h3 data-i18n="s4_title">04 // Interactive Lab &amp; Duels</h3>
+              <p data-i18n="s4_desc">Real-time ms/tok token cadence simulation, 1 vs 13 duels, and 6-profile quantization inspector.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Platform Installation Tabs -->
+    <section id="install">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag" data-i18n="inst_tag">// DEPLOYMENT &amp; CLI</span>
+          <h2 class="section-title" data-i18n="inst_title">Run in Seconds on Any Platform</h2>
+          <p class="section-desc" data-i18n="inst_desc">
+            Requires Node.js &gt;= 18.0.0. Zero external packages downloaded or compiled.
+          </p>
+        </div>
+
+        <div class="tabs-container">
+          <div class="tabs-header" role="tablist">
+            <button type="button" class="tab-btn active" role="tab" onclick="switchTab('npx', this)" data-i18n="tab_npx">Instant (npx)</button>
+            <button type="button" class="tab-btn" role="tab" onclick="switchTab('windows', this)">Windows</button>
+            <button type="button" class="tab-btn" role="tab" onclick="switchTab('linux', this)">Linux</button>
+            <button type="button" class="tab-btn" role="tab" onclick="switchTab('macos', this)" data-i18n="tab_macos">macOS (Apple Silicon / Intel)</button>
+          </div>
+
+          <!-- Instant npx -->
+          <div class="tab-panel active" id="panel-npx" role="tabpanel">
+            <p class="install-note" data-i18n="npx_note">
+              Execute immediately without cloning the repository or polluting global node_modules:
+            </p>
+            <div class="code-block-wrap">
+              <div class="code-block-header">
+                <span>ZERO-INSTALL EXECUTION</span>
+                <button type="button" class="copy-btn" onclick="copyText('npx llm-surgeon', this)" data-i18n="btn_copy">Copy</button>
+              </div>
+              <pre>npx llm-surgeon</pre>
+            </div>
+            <div class="code-block-wrap">
+              <div class="code-block-header">
+                <span data-i18n="npx_flags_label">USEFUL DIRECT FLAGS</span>
+                <button type="button" class="copy-btn" onclick="copyText('npx llm-surgeon --fast\nnpx llm-surgeon --simulate=1vs13\nnpx llm-surgeon --security-audit', this)" data-i18n="btn_copy">Copy</button>
+              </div>
+              <pre>npx llm-surgeon --fast
+npx llm-surgeon --simulate=1vs13
+npx llm-surgeon --security-audit</pre>
+            </div>
+          </div>
+
+          <!-- Windows -->
+          <div class="tab-panel" id="panel-windows" role="tabpanel">
+            <p class="install-note" data-i18n="win_note">
+              Works in PowerShell, Windows Terminal, CMD, and Git Bash. Automatically probes NVML (nvidia-smi), WDDM, and SMBIOS/CIM:
+            </p>
+            <div class="code-block-wrap">
+              <div class="code-block-header">
+                <span>GLOBAL NPM INSTALL (POWERSHELL / CMD)</span>
+                <button type="button" class="copy-btn" onclick="copyText('npm install -g llm-surgeon\nllm-surgeon', this)" data-i18n="btn_copy">Copy</button>
+              </div>
+              <pre>npm install -g llm-surgeon
+llm-surgeon</pre>
+            </div>
+            <div class="code-block-wrap">
+              <div class="code-block-header">
+                <span>FROM SOURCE + ZERO-TRUST AUDIT</span>
+                <button type="button" class="copy-btn" onclick="copyText('git clone https://github.com/Leonel59/LLM-SURGEON.git\ncd LLM-SURGEON\nnpm test\nnpm link\nllm-surgeon', this)" data-i18n="btn_copy">Copy</button>
+              </div>
+              <pre>git clone https://github.com/Leonel59/LLM-SURGEON.git
+cd LLM-SURGEON
+npm test
+npm link
+llm-surgeon</pre>
+            </div>
+          </div>
+
+          <!-- Linux -->
+          <div class="tab-panel" id="panel-linux" role="tabpanel">
+            <p class="install-note" data-i18n="linux_note">
+              Tested on Ubuntu, Debian, Fedora, and Arch Linux. Probes /proc/meminfo, dmidecode/sysfs, and NVIDIA/AMD/Intel GPUs:
+            </p>
+            <div class="code-block-wrap">
+              <div class="code-block-header">
+                <span>GLOBAL NPM INSTALL (BASH / ZSH)</span>
+                <button type="button" class="copy-btn" onclick="copyText('npm install -g llm-surgeon\nllm-surgeon', this)" data-i18n="btn_copy">Copy</button>
+              </div>
+              <pre>npm install -g llm-surgeon
+llm-surgeon</pre>
+            </div>
+            <div class="code-block-wrap">
+              <div class="code-block-header">
+                <span>FROM SOURCE + ZERO-TRUST AUDIT</span>
+                <button type="button" class="copy-btn" onclick="copyText('git clone https://github.com/Leonel59/LLM-SURGEON.git\ncd LLM-SURGEON\nnpm test\nnpm link\nllm-surgeon', this)" data-i18n="btn_copy">Copy</button>
+              </div>
+              <pre>git clone https://github.com/Leonel59/LLM-SURGEON.git
+cd LLM-SURGEON
+npm test
+npm link
+llm-surgeon</pre>
+            </div>
+          </div>
+
+          <!-- macOS -->
+          <div class="tab-panel" id="panel-macos" role="tabpanel">
+            <p class="install-note" data-i18n="mac_note">
+              Full support for Apple Silicon (M1/M2/M3/M4 Unified Memory) and Intel Macs via sysctl and system_profiler:
+            </p>
+            <div class="code-block-wrap">
+              <div class="code-block-header">
+                <span>GLOBAL NPM INSTALL (ZSH)</span>
+                <button type="button" class="copy-btn" onclick="copyText('npm install -g llm-surgeon\nllm-surgeon', this)" data-i18n="btn_copy">Copy</button>
+              </div>
+              <pre>npm install -g llm-surgeon
+llm-surgeon</pre>
+            </div>
+            <div class="code-block-wrap">
+              <div class="code-block-header">
+                <span>FROM SOURCE + ZERO-TRUST AUDIT</span>
+                <button type="button" class="copy-btn" onclick="copyText('git clone https://github.com/Leonel59/LLM-SURGEON.git\ncd LLM-SURGEON\nnpm test\nnpm link\nllm-surgeon', this)" data-i18n="btn_copy">Copy</button>
+              </div>
+              <pre>git clone https://github.com/Leonel59/LLM-SURGEON.git
+cd LLM-SURGEON
+npm test
+npm link
+llm-surgeon</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Screenshot Preview">
+    <div class="lightbox-inner">
+      <div class="lightbox-top">
+        <div class="lightbox-title" id="lightbox-title"></div>
+        <div class="lightbox-actions">
+          <button type="button" class="lb-btn" onclick="navigateLightbox(-1)" aria-label="Previous">&larr; Prev</button>
+          <button type="button" class="lb-btn" onclick="navigateLightbox(1)" aria-label="Next">Next &rarr;</button>
+          <button type="button" class="lb-btn" onclick="closeLightbox()" aria-label="Close">Esc / Close</button>
+        </div>
+      </div>
+      <div class="lightbox-img-wrap">
+        <img id="lightbox-img" src="" alt="Expanded terminal screenshot" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="font-family: var(--font-mono); color: var(--text-primary);">LLM-SURGEON v2.0</strong>
+        <span data-i18n="footer_copy"> — Open Source MIT License. Zero dependencies, zero telemetry.</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/Leonel59/LLM-SURGEON" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.npmjs.com/package/llm-surgeon" target="_blank" rel="noopener noreferrer">npm</a>
+        <a href="https://github.com/Leonel59/LLM-SURGEON/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a>
+        <a href="https://github.com/Leonel59/LLM-SURGEON/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">MIT License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const translations = {
+      en: {
+        nav_capabilities: "Capabilities",
+        nav_comparison: "Comparison",
+        nav_screenshots: "Screenshots",
+        nav_install: "Install",
+        hero_eyebrow: "Zero-Trust Local AI Hardware Radiography",
+        hero_subtitle: "Surgical Local AI Hardware Diagnostic & GQA KV-Cache Physics Engine",
+        badge_mit: "MIT License",
+        badge_deps: "0 NPM Dependencies",
+        badge_offline: "Zero-Telemetry / Offline",
+        badge_sec: "CWE-78 Zero-Trust Verified",
+        btn_copy: "Copy",
+        btn_copied: "Copied!",
+        btn_github: "GitHub Repository",
+        btn_npm: "npm Package",
+        cap_tag: "// ARCHITECTURE & SURGICAL TELEMETRY",
+        cap_title: "Six Engines. Zero Guesswork.",
+        cap_desc: "Built with 100% native Node.js modules to inspect physical silicon, compute exact GQA KV-Cache footprints, and benchmark real local runtimes.",
+        c1_title: "Driver & Register-Level Hardware Telemetry",
+        c1_desc: "Queries physical hardware directly via NVML (nvidia-smi), SMBIOS/CIM, macOS sysctl, and WDDM using strictly allowlisted execFileSync calls without shell injection risk.",
+        c2_title: "Real Free VRAM vs Parasitic Desktop Apps",
+        c2_desc: "Separates total GPU memory from live free VRAM by detecting WDDM desktop processes (browsers, overlays, Electron apps) and compares Current State vs Clean Surgical Mode.",
+        c3_title: "Dual-Channel RAM Topology & iGPU UMA",
+        c3_desc: "Reads physical DIMM topology to calculate exact DDR4/DDR5/Unified memory bandwidth (GB/s), isolates iGPU UMA framebuffer reservations, and runs a live memory micro-benchmark.",
+        c4_title: "Exact GQA KV-Cache & Context Curves",
+        c4_desc: "Computes exact Grouped-Query Attention (GQA) KV-Cache growth from 4K to 32K context across FP16 and Q8_0, calculating optimal n_gpu_layers and CPU/GPU partial offloading.",
+        c5_title: "Curated Artificial Analysis SOTA Catalog",
+        c5_desc: "Replaces chaotic 500-model dumps with curated SOTA leaders ranked by Artificial Analysis Progress & Openness Index across Tiny (<=4B), Small (4B-40B), Medium (40B-150B), and Large (>150B).",
+        c6_title: "Interactive Cadence Simulator & Live Benchmark",
+        c6_desc: "Streams real-time token cadence (ms/tok) and head-to-head model duels in your terminal, plus live TTFT, prefill, decode, and peak VRAM benchmarks against local Ollama and LM Studio.",
+        cmp_tag: "// ECOSYSTEM BENCHMARK MATRIX",
+        cmp_title: "Why LLM-SURGEON?",
+        cmp_desc: "Combining web curation with native driver-level probing and physics simulation in a zero-dependency CLI.",
+        filter_all: "All 8 Metrics",
+        filter_hw: "Hardware & Physics",
+        filter_bench: "Catalog & Benchmarks",
+        filter_sec: "Security & Offline",
+        th_feature: "Capability / Feature",
+        r1_feat: "Curated SOTA Sections (No 500-model dump)",
+        r2_feat: "Live Free VRAM vs WDDM Parasitic App Detection",
+        r3_feat: "SMBIOS Dual-Channel + iGPU UMA RAM Analysis",
+        r4_feat: "GQA KV-Cache Math & 4K->32K Context Curve",
+        r5_feat: "Artificial Analysis (Tiny / Small / Medium / Large)",
+        r6_feat: "Interactive Live Token Cadence Simulator (ms/tok)",
+        r7_feat: "Live Speed Benchmark on Local Ollama / LM Studio",
+        r8_feat: "Zero NPM Dependencies & Zero Outbound Network",
+        gal_tag: "// REAL TERMINAL OUTPUT",
+        gal_title: "Surgical Diagnostic Views",
+        gal_desc: "Click any terminal capture below to inspect the high-resolution output in the lightbox viewer.",
+        zoom_hint: "Click to zoom",
+        s1_title: "01 // Scanner & Hardware Radiography",
+        s1_desc: "NVML, WDDM parasitic VRAM detection, SMBIOS Dual-Channel bandwidth, and iGPU UMA audit.",
+        s2_title: "02 // SOTA Diagnostic Cards",
+        s2_desc: "Segmented VRAM bar, 4K-32K context degradation curve, and exact runtime flags.",
+        s3_title: "03 // Artificial Analysis Leaderboard",
+        s3_desc: "Multi-scale SOTA ranking cross-referenced against your machine's exact VRAM and RAM budget.",
+        s4_title: "04 // Interactive Lab & Duels",
+        s4_desc: "Real-time ms/tok token cadence simulation, 1 vs 13 duels, and 6-profile quantization inspector.",
+        inst_tag: "// DEPLOYMENT & CLI",
+        inst_title: "Run in Seconds on Any Platform",
+        inst_desc: "Requires Node.js >= 18.0.0. Zero external packages downloaded or compiled.",
+        tab_npx: "Instant (npx)",
+        tab_macos: "macOS (Apple Silicon / Intel)",
+        npx_note: "Execute immediately without cloning the repository or polluting global node_modules:",
+        npx_flags_label: "USEFUL DIRECT FLAGS",
+        win_note: "Works in PowerShell, Windows Terminal, CMD, and Git Bash. Automatically probes NVML (nvidia-smi), WDDM, and SMBIOS/CIM:",
+        linux_note: "Tested on Ubuntu, Debian, Fedora, and Arch Linux. Probes /proc/meminfo, dmidecode/sysfs, and NVIDIA/AMD/Intel GPUs:",
+        mac_note: "Full support for Apple Silicon (M1/M2/M3/M4 Unified Memory) and Intel Macs via sysctl and system_profiler:",
+        footer_copy: " — Open Source MIT License. Zero dependencies, zero telemetry."
+      },
+      es: {
+        nav_capabilities: "Capacidades",
+        nav_comparison: "Comparativa",
+        nav_screenshots: "Capturas",
+        nav_install: "Instalación",
+        hero_eyebrow: "Radiografía Zero-Trust de Hardware para IA Local",
+        hero_subtitle: "Diagnóstico Quirúrgico de Hardware para IA Local y Motor Físico de KV-Cache GQA",
+        badge_mit: "Licencia MIT",
+        badge_deps: "0 Dependencias NPM",
+        badge_offline: "Cero Telemetría / Offline",
+        badge_sec: "Verificado Zero-Trust CWE-78",
+        btn_copy: "Copiar",
+        btn_copied: "¡Copiado!",
+        btn_github: "Repositorio GitHub",
+        btn_npm: "Paquete npm",
+        cap_tag: "// ARQUITECTURA Y TELEMETRÍA QUIRÚRGICA",
+        cap_title: "Seis Motores. Cero Suposiciones.",
+        cap_desc: "Construido con módulos 100% nativos de Node.js para inspeccionar silicio físico, calcular el peso exacto de KV-Cache GQA y hacer benchmarks locales reales.",
+        c1_title: "Telemetría de Hardware a Nivel Driver y Registro",
+        c1_desc: "Consulta el hardware físico vía NVML (nvidia-smi), SMBIOS/CIM, sysctl de macOS y WDDM usando llamadas execFileSync estrictamente en lista blanca sin riesgo de inyección shell.",
+        c2_title: "VRAM Libre Real vs Procesos Parásitos de Escritorio",
+        c2_desc: "Separa la memoria GPU total de la VRAM libre en vivo detectando procesos WDDM de escritorio (navegadores, overlays, Electron) y compara Estado Actual vs Modo Quirúrgico Limpio.",
+        c3_title: "Topología RAM Dual-Channel y Reserva iGPU UMA",
+        c3_desc: "Lee la topología física de módulos DIMM para calcular el ancho de banda exacto (GB/s) DDR4/DDR5/Unificada, aísla la reserva UMA de iGPU y ejecuta un micro-benchmark en vivo.",
+        c4_title: "Física Exacta de GQA KV-Cache y Curvas de Contexto",
+        c4_desc: "Calcula el crecimiento exacto de KV-Cache (GQA) de 4K a 32K de contexto en FP16 y Q8_0, determinando n_gpu_layers óptimo y descarga parcial entre GPU y CPU.",
+        c5_title: "Catálogo Curado SOTA de Artificial Analysis",
+        c5_desc: "Reemplaza listados caóticos de 500 modelos por líderes SOTA curados según el Progress & Openness Index de Artificial Analysis en Tiny (<=4B), Small (4B-40B), Medium (40B-150B) y Large (>150B).",
+        c6_title: "Simulador de Cadencia y Benchmark en Vivo",
+        c6_desc: "Simula cadencia de tokens en tiempo real (ms/tok) y duelos entre modelos en terminal, además de medir TTFT, prefill, decode y pico de VRAM contra instancias locales de Ollama y LM Studio.",
+        cmp_tag: "// MATRIZ COMPARATIVA DEL ECOSISTEMA",
+        cmp_title: "¿Por qué LLM-SURGEON?",
+        cmp_desc: "Combina curaduría web con lectura nativa a nivel de driver y simulación física en un CLI sin dependencias.",
+        filter_all: "Las 8 Métricas",
+        filter_hw: "Hardware y Física",
+        filter_bench: "Catálogo y Benchmarks",
+        filter_sec: "Seguridad y Offline",
+        th_feature: "Capacidad / Característica",
+        r1_feat: "Secciones SOTA Curadas (Sin volcado de 500 modelos)",
+        r2_feat: "VRAM Libre en Vivo vs Detección de Apps Parásitas WDDM",
+        r3_feat: "Análisis SMBIOS Dual-Channel + RAM iGPU UMA",
+        r4_feat: "Matemática GQA KV-Cache y Curva de Contexto 4K->32K",
+        r5_feat: "Artificial Analysis (Tiny / Small / Medium / Large)",
+        r6_feat: "Simulador Interactivo de Cadencia de Tokens (ms/tok)",
+        r7_feat: "Benchmark Real de Velocidad en Ollama / LM Studio Local",
+        r8_feat: "Cero Dependencias NPM y Cero Red Saliente",
+        gal_tag: "// SALIDA REAL EN TERMINAL",
+        gal_title: "Vistas de Diagnóstico Quirúrgico",
+        gal_desc: "Haz clic en cualquier captura de terminal para ampliarla en el visor lightbox.",
+        zoom_hint: "Clic para ampliar",
+        s1_title: "01 // Escáner y Radiografía de Hardware",
+        s1_desc: "NVML, detección de VRAM parásita WDDM, ancho de banda Dual-Channel SMBIOS y auditoría iGPU UMA.",
+        s2_title: "02 // Tarjetas de Diagnóstico SOTA",
+        s2_desc: "Barra de VRAM segmentada, curva de degradación 4K-32K y flags exactos de ejecución.",
+        s3_title: "03 // Leaderboard Artificial Analysis",
+        s3_desc: "Ranking SOTA multi-escala cruzado automáticamente contra el presupuesto exacto de VRAM y RAM de tu equipo.",
+        s4_title: "04 // Laboratorio Interactivo y Duelos",
+        s4_desc: "Simulación de cadencia ms/tok en vivo, duelos 1 vs 13 e inspector de 6 cuantizaciones.",
+        inst_tag: "// DESPLIEGUE Y CLI",
+        inst_title: "Ejecuta en Segundos en Cualquier Plataforma",
+        inst_desc: "Requiere Node.js >= 18.0.0. Cero paquetes externos descargados o compilados.",
+        tab_npx: "Instantáneo (npx)",
+        tab_macos: "macOS (Apple Silicon / Intel)",
+        npx_note: "Ejecuta de inmediato sin clonar el repositorio ni ensuciar node_modules globales:",
+        npx_flags_label: "FLAGS DIRECTOS ÚTILES",
+        win_note: "Funciona en PowerShell, Windows Terminal, CMD y Git Bash. Sondea NVML (nvidia-smi), WDDM y SMBIOS/CIM automáticamente:",
+        linux_note: "Probado en Ubuntu, Debian, Fedora y Arch Linux. Sondea /proc/meminfo, dmidecode/sysfs y GPUs NVIDIA/AMD/Intel:",
+        mac_note: "Soporte completo para Apple Silicon (Memoria Unificada M1/M2/M3/M4) y Macs Intel vía sysctl y system_profiler:",
+        footer_copy: " — Licencia Open Source MIT. Cero dependencias, cero telemetría."
+      }
+    };
+
+    let currentLang = "en";
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.getElementById("btn-lang-en").classList.toggle("active", lang === "en");
+      document.getElementById("btn-lang-es").classList.toggle("active", lang === "es");
+
+      const dict = translations[lang];
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) {
+          el.textContent = dict[key];
+        }
+      });
+
+      if (lightboxOpenIndex !== -1) {
+        updateLightboxContent();
+      }
+    }
+
+    function copyText(text, btn) {
+      const doFeedback = () => {
+        const dict = translations[currentLang];
+        btn.classList.add("copied");
+        btn.textContent = dict.btn_copied;
+        setTimeout(() => {
+          btn.classList.remove("copied");
+          btn.textContent = dict.btn_copy;
+        }, 1600);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(doFeedback).catch(() => fallbackCopy(text, doFeedback));
+      } else {
+        fallbackCopy(text, doFeedback);
+      }
+    }
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function filterTable(category, btn) {
+      document.querySelectorAll(".pill-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+
+      document.querySelectorAll("#comparison-table tbody tr").forEach((row) => {
+        if (category === "all" || row.getAttribute("data-cat") === category) {
+          row.style.display = "";
+        } else {
+          row.style.display = "none";
+        }
+      });
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("panel-" + tabId).classList.add("active");
+    }
+
+    const galleryItems = [
+      { src: "./screenshots/01-scanner-and-hardware.png", key: "s1_title" },
+      { src: "./screenshots/02-sota-diagnostic-cards.png", key: "s2_title" },
+      { src: "./screenshots/03-artificial-analysis-leaderboard.png", key: "s3_title" },
+      { src: "./screenshots/04-interactive-lab.png", key: "s4_title" }
+    ];
+
+    let lightboxOpenIndex = -1;
+
+    function openLightbox(index) {
+      lightboxOpenIndex = index;
+      updateLightboxContent();
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function updateLightboxContent() {
+      const item = galleryItems[lightboxOpenIndex];
+      document.getElementById("lightbox-img").src = item.src;
+      document.getElementById("lightbox-title").textContent = translations[currentLang][item.key];
+    }
+
+    function closeLightbox() {
+      lightboxOpenIndex = -1;
+      document.getElementById("lightbox").classList.remove("open");
+    }
+
+    function navigateLightbox(delta) {
+      if (lightboxOpenIndex === -1) return;
+      lightboxOpenIndex = (lightboxOpenIndex + delta + galleryItems.length) % galleryItems.length;
+      updateLightboxContent();
+    }
+
+    document.getElementById("lightbox").addEventListener("click", (e) => {
+      if (e.target.id === "lightbox") closeLightbox();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (lightboxOpenIndex === -1) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") navigateLightbox(-1);
+      if (e.key === "ArrowRight") navigateLightbox(1);
+    });
+  </script>
+</body>
+</html>

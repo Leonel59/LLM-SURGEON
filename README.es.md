@@ -1,12 +1,13 @@
 # [LLM-SURGEON v2.0] // Diagnostico Quirurgico de IA Local en Terminal (Documentacion en Espanol)
 
+[![npm version](https://img.shields.io/npm/v/llm-surgeon.svg)](https://www.npmjs.com/package/llm-surgeon)
 [![Security & Zero-Trust Audit](https://github.com/Leonel59/LLM-SURGEON/actions/workflows/security-ci.yml/badge.svg)](https://github.com/Leonel59/LLM-SURGEON/actions)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-0%20(100%25%20Native%20Node.js)-brightgreen)
 ![Zero Telemetry](https://img.shields.io/badge/Telemetry-0%20(100%25%20Offline%20%2F%20Local)-blue)
 ![Security Verified](https://img.shields.io/badge/Security-CWE--78%20Immune%20%7C%20No--PII-success)
 ![License MIT](https://img.shields.io/badge/License-MIT-yellow)
 
-> **[ [<- Volver al README Bilingue Principal (English & Espanol)](./README.md) ]**
+> **[ [WEB OFICIAL](https://leonel59.github.io/LLM-SURGEON/) ]** `::` **[ [PAQUETE NPM](https://www.npmjs.com/package/llm-surgeon) ]** `::` **[ [<- Volver al README Bilingue Principal (English & Espanol)](./README.md) ]**
 
 **`LLM-Surgeon`** es un motor quirurgico de diagnostico fisico de hardware en terminal, simulador matematico de **KV-Cache (GQA) / Partial Offloading** y banco de pruebas de velocidad en tiempo real.
 
@@ -20,9 +21,20 @@
 
 ---
 
-## [02] Instalacion Paso a Paso
+## [02] Instalacion y Ejecucion Instantanea
 
-### Windows (PowerShell, Git Bash, CMD) / Linux / macOS
+### Ejecucion Instantanea sin Instalacion (`npx` - Metodo Principal)
+Ejecuta `LLM-Surgeon` al instante en Windows, Linux o macOS sin clonar el repositorio:
+```bash
+npx llm-surgeon
+```
+O instalalo de forma global desde npm:
+```bash
+npm install -g llm-surgeon
+llm-surgeon
+```
+
+### Instalacion desde Codigo Fuente (Windows / Linux / macOS)
 ```bash
 git clone https://github.com/Leonel59/LLM-SURGEON.git
 cd LLM-SURGEON

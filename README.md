@@ -1,5 +1,6 @@
 # [LLM-SURGEON v2.0] // Surgical Local AI Hardware Diagnostic & Inference Physics CLI
 
+[![npm version](https://img.shields.io/npm/v/llm-surgeon.svg)](https://www.npmjs.com/package/llm-surgeon)
 [![Security & Zero-Trust Audit](https://github.com/Leonel59/LLM-SURGEON/actions/workflows/security-ci.yml/badge.svg)](https://github.com/Leonel59/LLM-SURGEON/actions)
 ![Zero Dependencies](https://img.shields.io/badge/Dependencies-0%20(100%25%20Native%20Node.js)-brightgreen)
 ![Zero Telemetry](https://img.shields.io/badge/Telemetry-0%20(100%25%20Offline%20%2F%20Local)-blue)
@@ -9,7 +10,7 @@
 ![License MIT](https://img.shields.io/badge/License-MIT-yellow)
 
 > **LANGUAGE NAVIGATION // NAVEGACION DE IDIOMA:**
-> **[ [ENGLISH DOCUMENTATION](#english-documentation) ]** `::` **[ [DOCUMENTACION EN ESPANOL](#documentacion-en-espanol) ]** `::` **[ [STANDALONE ESPANOL (README.es.md)](./README.es.md) ]**
+> **[ [OFFICIAL WEBSITE](https://leonel59.github.io/LLM-SURGEON/) ]** `::` **[ [NPM PACKAGE](https://www.npmjs.com/package/llm-surgeon) ]** `::` **[ [ENGLISH DOCUMENTATION](#english-documentation) ]** `::` **[ [DOCUMENTACION EN ESPANOL](#documentacion-en-espanol) ]** `::` **[ [STANDALONE ESPANOL (README.es.md)](./README.es.md) ]**
 
 ```text
   ╔════════════════════════════════════════════════════════════════════════════════════════════════════════╗
@@ -80,6 +81,19 @@
 
 ## [03] Step-by-Step Installation & Usage (Windows, Linux & macOS)
 
+### [PRIMARY // ZERO-INSTALL] Instant Execution via `npx` (Recommended)
+Run `LLM-Surgeon` immediately on Windows, Linux, or macOS without cloning or installing globally:
+```bash
+npx llm-surgeon
+```
+Or install globally via npm:
+```bash
+npm install -g llm-surgeon
+llm-surgeon
+```
+
+---
+
 ### Prerequisites
 - **Node.js `>= 18.0.0`** (v20 or v22 LTS recommended). Verify with `node --version`.
 - **NVIDIA Drivers** (optional, if you have an NVIDIA GPU, so `nvidia-smi` is available in `PATH`). Works automatically on AMD/Intel iGPUs and Apple Silicon Unified Memory as well.
@@ -142,8 +156,8 @@ llm-surgeon
 
 ---
 
-### [ZERO-INSTALL] Run Directly via `npx`
-If you want to run `LLM-Surgeon` immediately without cloning:
+### [ZERO-INSTALL] Alternative: Run Directly from GitHub via `npx`
+If you want to run directly from the latest GitHub commit without cloning:
 ```bash
 npx github:Leonel59/LLM-SURGEON
 ```
@@ -216,6 +230,17 @@ npm run security:audit
 
 ## [02] Guia Paso a Paso de Instalacion (Windows, Linux y macOS)
 
+### 0. Ejecucion Instantanea sin Instalacion (`npx` - Recomendado)
+Ejecuta `LLM-Surgeon` al instante en Windows, Linux o macOS sin clonar ni instalar nada:
+```bash
+npx llm-surgeon
+```
+O instalalo globalmente desde npm:
+```bash
+npm install -g llm-surgeon
+llm-surgeon
+```
+
 ### Requisitos Previos
 - **Node.js `>= 18.0.0`** (recomendado v20 o v22 LTS). Comprueba tu version con `node --version`.
 
@@ -247,7 +272,7 @@ npm link
 llm-surgeon
 ```
 
-### 3. Ejecucion Instantanea sin Clonar (`npx`)
+### 3. Ejecucion Instantanea desde GitHub (`npx`)
 ```bash
 npx github:Leonel59/LLM-SURGEON
 ```

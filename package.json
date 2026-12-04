@@ -5,13 +5,18 @@
   "type": "module",
   "main": "src/index.js",
   "bin": {
-    "llm-surgeon": "./src/index.js"
+    "llm-surgeon": "src/index.js"
   },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Leonel59/LLM-SURGEON.git"
   },
-  "homepage": "https://github.com/Leonel59/LLM-SURGEON#readme",
+  "homepage": "https://leonel59.github.io/LLM-SURGEON/",
   "bugs": {
     "url": "https://github.com/Leonel59/LLM-SURGEON/issues"
   },

@@ -4,10 +4,10 @@
 ## 1. Radiografia Fisica del Hardware
 - **CPU:** AMD Ryzen 5 240 w/ Radeon 760M Graphics (6C/12T @ 4.3 GHz, L3 16 MB, `AVX-512 + AVX2 + FMA3 + VNNI (Óptimo para llama.cpp en CPU)`)
 - **RAM Fisica:** 32 GB (DDR5 @ 5600 MT/s :: Dual-Channel (2x 16GB))
-- **RAM Visible en OS:** 31.31 GB (16.64 GB libres) :: Reserva iGPU UMA: ~0.69 GB
+- **RAM Visible en OS:** 31.31 GB (22.76 GB libres) :: Reserva iGPU UMA: ~0.69 GB
 - **Ancho de Banda RAM:** 89.6 GB/s pico / ~66.3 GB/s sostenidos en inferencia CPU
 - **GPU Dedicada:** NVIDIA GeForce RTX 5050 Laptop GPU (NVIDIA Blackwell (GB207), 2560 CUDA Cores, GDDR7 (128-bit) @ ~384 GB/s, PCIe Gen 4 x8)
-- **VRAM en Vivo vs Limpio:** 6.53 GB libres ahora (1225 MiB ocupados por 15 procesos) -> **7.06 GB libres en Modo Quirurgico Limpio**
+- **VRAM en Vivo vs Limpio:** 6.55 GB libres ahora (1199 MiB ocupados por 17 procesos) -> **7.06 GB libres en Modo Quirurgico Limpio**
 
 ## 2. Matriz SOTA Frente a Tu Portatil
 | # | Modelo IA | Categoria | Progress Index (AA) | Quant Ideal | Huella (8K) | Capas GPU | Velocidad | Contexto 100% GPU | Fit Score |
