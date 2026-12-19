@@ -29,7 +29,7 @@
     "bench": "node src/index.js --stress",
     "offline": "node src/index.js --offline",
     "security:audit": "node src/index.js --security-audit --only-audit",
-    "test": "node --test test/security.test.js"
+    "test": "node --test test/security.test.js test/physics.test.js"
   },
   "keywords": [
     "llm",
