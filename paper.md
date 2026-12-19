@@ -13,7 +13,7 @@ authors:
     orcid: 0009-0002-4199-7460
     affiliation: 1
 affiliations:
-  - name: Universidad Nacional Autónoma de Honduras (UNAH), Tegucigalpa, Honduras
+  - name: Independent Researcher, Tegucigalpa, Honduras
     index: 1
 date: 19 December 2026
 bibliography: paper.bib
@@ -36,6 +36,8 @@ Researchers, students, and software engineers increasingly deploy local LLMs thr
 # Software Architecture and Physics Engine
 
 `LLM-Surgeon` is implemented in pure ES-module Node.js (`>= 18.0.0`) with strict separation across `src/catalog/` (curated multi-scale SOTA model architectures), `src/engine/` (inference physics and bandwidth modeling), `src/telemetry/` (read-only platform probes), `src/security/` (command validation and PII redaction), and `src/ui/` (terminal rendering and interactive token-cadence simulator).
+
+![System architecture of LLM-Surgeon from read-only hardware probes to GQA KV-cache physics, curated SOTA catalog, Zero-Trust security layer, and actionable diagnostics.](docs/architecture-llm-surgeon.svg)
 
 For each model $m$ and quantization profile $q$ (supporting `Q8_0`, `Q6_K`, `Q5_K_M`, `Q4_K_M`, `IQ4_XS`, and `Q3_K_M`), the physics engine computes:
 

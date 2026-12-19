@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440" role="img" aria-label="LLM-Surgeon Architecture: Zero-Trust Hardware Probes to GQA KV-Cache Physics and Live Benchmark">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#eef2f6"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f8fafc"/>
+    </linearGradient>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#cbd5e1" stroke-opacity="0.32" stroke-width="0.6"/>
+    </pattern>
+    <filter id="shadow" x="-8%" y="-8%" width="116%" height="122%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#0f172a"/>
+    </marker>
+  </defs>
+
+  <!-- Crisp Light Editorial Paper Frame (Ideal for Papers & JOSS PDF) -->
+  <rect x="1" y="1" width="1198" height="438" rx="12" fill="url(#bg)" stroke="#cbd5e1" stroke-width="1.2"/>
+  <rect x="1" y="1" width="1198" height="438" rx="12" fill="url(#grid)"/>
+
+  <!-- Header -->
+  <text x="42" y="40" fill="#0284c7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="700" letter-spacing="1.4">LLM-SURGEON v2.0 · SYSTEM ARCHITECTURE</text>
+  <text x="42" y="66" fill="#0f172a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" letter-spacing="-0.4">Zero-Dependency Local LLM Diagnostic &amp; Inference Physics Pipeline</text>
+  <rect x="962" y="30" width="196" height="28" rx="5" fill="#0f172a"/>
+  <text x="1060" y="48" text-anchor="middle" fill="#f8fafc" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600">0 DEPS · 0 TELEMETRY · MIT</text>
+  <line x1="42" y1="84" x2="1158" y2="84" stroke="#cbd5e1" stroke-width="1"/>
+
+  <!-- STAGE 1: HARDWARE PROBES -->
+  <g filter="url(#shadow)">
+    <rect x="42" y="114" width="248" height="206" rx="8" fill="url(#card)" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="42" y="114" width="248" height="4" rx="2" fill="#0284c7"/>
+  </g>
+  <text x="60" y="142" fill="#0284c7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">01 · TELEMETRY</text>
+  <text x="60" y="166" fill="#0f172a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15.5" font-weight="700">Hardware Probes</text>
+  <text x="60" y="185" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">src/telemetry/ (Read-Only)</text>
+  <line x1="60" y1="198" x2="272" y2="198" stroke="#e2e8f0"/>
+  <circle cx="64" cy="220" r="2.2" fill="#0284c7"/><text x="74" y="224" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">NVML / Live vs. clean VRAM</text>
+  <circle cx="64" cy="242" r="2.2" fill="#0284c7"/><text x="74" y="246" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">WDDM parasitic OS overhead</text>
+  <circle cx="64" cy="264" r="2.2" fill="#0284c7"/><text x="74" y="268" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">SMBIOS dual-channel &amp; UMA</text>
+  <circle cx="64" cy="286" r="2.2" fill="#0284c7"/><text x="74" y="290" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">PCIe link &amp; CPU AVX2/512</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="292" y1="217" x2="314" y2="217" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- STAGE 2: PHYSICS ENGINE -->
+  <g filter="url(#shadow)">
+    <rect x="316" y="114" width="268" height="206" rx="8" fill="url(#card)" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="316" y="114" width="268" height="4" rx="2" fill="#4f46e5"/>
+  </g>
+  <text x="334" y="142" fill="#4f46e5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">02 · PHYSICS ENGINE</text>
+  <text x="334" y="166" fill="#0f172a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15.5" font-weight="700">Inference Math Core</text>
+  <text x="334" y="185" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">src/engine/inference-physics.js</text>
+  <line x1="334" y1="198" x2="566" y2="198" stroke="#e2e8f0"/>
+  <rect x="334" y="210" width="232" height="32" rx="4" fill="#eef2ff" stroke="#c7d2fe"/>
+  <text x="450" y="230" text-anchor="middle" fill="#312e81" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="600">KV = 2·L·H_kv·D_h·Ctx·b / 2^30</text>
+  <circle cx="338" cy="262" r="2.2" fill="#4f46e5"/><text x="348" y="266" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">GGUF weights (Q8_0 → Q3_K_M)</text>
+  <circle cx="338" cy="284" r="2.2" fill="#4f46e5"/><text x="348" y="288" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">4K–32K context curves &amp; offload</text>
+  <circle cx="338" cy="306" r="2.2" fill="#4f46e5"/><text x="348" y="310" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">n_gpu_layers &amp; decode tok/s</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="586" y1="217" x2="608" y2="217" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- STAGE 3: CATALOG -->
+  <g filter="url(#shadow)">
+    <rect x="610" y="114" width="248" height="206" rx="8" fill="url(#card)" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="610" y="114" width="248" height="4" rx="2" fill="#0f766e"/>
+  </g>
+  <text x="628" y="142" fill="#0f766e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">03 · CURATED CATALOG</text>
+  <text x="628" y="166" fill="#0f172a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15.5" font-weight="700">SOTA Model Matrix</text>
+  <text x="628" y="185" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">src/catalog/sota-models.js</text>
+  <line x1="628" y1="198" x2="840" y2="198" stroke="#e2e8f0"/>
+  <circle cx="632" cy="220" r="2.2" fill="#0f766e"/><text x="642" y="224" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">28 curated models (7 sections)</text>
+  <circle cx="632" cy="242" r="2.2" fill="#0f766e"/><text x="642" y="246" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">Tiny / Small / Medium / Large</text>
+  <circle cx="632" cy="264" r="2.2" fill="#0f766e"/><text x="642" y="268" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">Dense &amp; MoE active parameters</text>
+  <circle cx="632" cy="286" r="2.2" fill="#0f766e"/><text x="642" y="290" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">Text, Vision &amp; Media profiles</text>
+
+  <!-- Arrow 3->4 -->
+  <line x1="860" y1="217" x2="882" y2="217" stroke="#0f172a" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- STAGE 4: OUTPUT & LIVE BENCH -->
+  <g filter="url(#shadow)">
+    <rect x="884" y="114" width="274" height="206" rx="8" fill="url(#card)" stroke="#cbd5e1" stroke-width="1"/>
+    <rect x="884" y="114" width="274" height="4" rx="2" fill="#0f172a"/>
+  </g>
+  <text x="902" y="142" fill="#0f172a" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" font-weight="700">04 · CLI &amp; BENCHMARK</text>
+  <text x="902" y="166" fill="#0f172a" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="15.5" font-weight="700">Actionable Diagnostics</text>
+  <text x="902" y="185" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">src/ui/ + Loopback Bench</text>
+  <line x1="902" y1="198" x2="1140" y2="198" stroke="#e2e8f0"/>
+  <circle cx="906" cy="220" r="2.2" fill="#0f172a"/><text x="916" y="224" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">Segmented VRAM &amp; flag recipes</text>
+  <circle cx="906" cy="242" r="2.2" fill="#0f172a"/><text x="916" y="246" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">Interactive token cadence sim</text>
+  <circle cx="906" cy="264" r="2.2" fill="#0f172a"/><text x="916" y="268" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">Ollama / LM Studio TTFT bench</text>
+  <circle cx="906" cy="286" r="2.2" fill="#0f172a"/><text x="916" y="290" fill="#334155" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-size="11.5">Markdown export (PII-redacted)</text>
+
+  <!-- ZERO-TRUST SECURITY FOUNDATION BAR -->
+  <rect x="42" y="346" width="1116" height="54" rx="8" fill="#0f172a"/>
+  <text x="64" y="370" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="700" letter-spacing="1.2">ZERO-TRUST &amp; VERIFICATION LAYER (src/security/ · test/*.test.js)</text>
+  <text x="64" y="388" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">CWE-78 Allowlist  ·  Loopback-Only Firewall  ·  Auto PII Redaction  ·  SHA-256 Integrity  ·  13/13 Automated Tests Passing</text>
+
+  <!-- Footer -->
+  <text x="42" y="422" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Luis Leonel Mejía Romero · Independent Researcher · github.com/Leonel59/LLM-SURGEON</text>
+  <text x="1158" y="422" text-anchor="end" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">npx llm-surgeon · Node.js &gt;= 18</text>
+</svg>
