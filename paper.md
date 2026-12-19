@@ -13,7 +13,7 @@ authors:
     orcid: 0009-0002-4199-7460
     affiliation: 1
 affiliations:
-  - name: Dirección de Investigación Científica, Humanística y Tecnológica (DICIHT), Universidad Nacional Autónoma de Honduras (UNAH), Tegucigalpa, Honduras
+  - name: Universidad Nacional Autónoma de Honduras (UNAH), Tegucigalpa, Honduras
     index: 1
 date: 19 December 2026
 bibliography: paper.bib
