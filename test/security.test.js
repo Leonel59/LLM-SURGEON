@@ -75,12 +75,23 @@ test('3. Firewall Lógico Loopback: assertLoopbackUrl bloquea cualquier IP/domin
   assert.throws(() => assertLoopbackUrl('http://192.168.1.10:11434/api/tags'), /SECURITY_BLOCK/);
   assert.throws(() => assertLoopbackUrl('http://127.0.0.1:8080/secret'), /SECURITY_BLOCK/);
   assert.throws(() => assertLoopbackUrl('file:///C:/Windows/System32'), /SECURITY_BLOCK/);
+  assert.throws(() => assertLoopbackUrl('https://127.0.0.1:11434/api/tags'), /SECURITY_BLOCK/);
+  assert.throws(() => assertLoopbackUrl('http://127.0.0.1:11434@evil.com/api/tags'), /SECURITY_BLOCK/);
+  assert.throws(() => assertLoopbackUrl('not-a-valid-url'), /SECURITY_BLOCK/);
 });
 
 test('4. Protección Anti-Inyección de Comandos (CWE-78): safeExecFile bloquea binarios fuera de la lista blanca', () => {
   assert.throws(() => safeExecFile('cmd.exe', ['/c', 'whoami']), /SECURITY_BLOCK/);
   assert.throws(() => safeExecFile('curl.exe', ['http://evil.com']), /SECURITY_BLOCK/);
   assert.throws(() => safeExecFile('bash', ['-c', 'ls']), /SECURITY_BLOCK/);
+  assert.throws(() => safeExecFile('nvidia-smi', [123]), /SECURITY_BLOCK/);
+  assert.throws(() => safeExecFile('nvidia-smi', 'not-an-array'), /SECURITY_BLOCK/);
+});
+
+test('4b. Offline-mode guarantee: safeLocalFetchJson returns null without network calls', async () => {
+  const { safeLocalFetchJson } = await import('../src/security/security-guard.js');
+  const res = await safeLocalFetchJson('https://example.com/should-not-hit', {}, 500, true);
+  assert.equal(res, null);
 });
 
 test('5. Privacidad (No-PII): redactPrivacyPath anonimiza el usuario del sistema operativo', () => {

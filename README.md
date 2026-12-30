@@ -42,7 +42,7 @@
 `LLM-Surgeon` was engineered by taking the strongest concepts from three major references in the local AI ecosystem and solving the technical blind spots of each:
 
 1. **Inspired by [CanIRun.ai](https://canirun.ai/):** We adopted its clean **section-based curation** (*Coding, Reasoning, General, Vision, Media*). However, because *CanIRun.ai* runs inside a web browser sandbox, it cannot see your real free VRAM, background OS/WDDM processes eating GPU memory, iGPU UMA RAM reservations, or dual-channel memory topology.
-2. **Inspired by [llmfit](https://www.llmfit.org/):** We adopted native **terminal hardware probing**. However, *llmfit* dumps an overwhelming list of nearly 500 uncurated models into the console, making it hard to find the actual SOTA leaders. `LLM-Surgeon` replaces that raw list with **6 structured, high-signal SOTA sections**, adds **4K-to-32K context degradation curves**, and introduces an **interactive real-time token simulator**.
+2. **Inspired by [llmfit](https://www.llmfit.org/):** We adopted native **terminal hardware probing**. However, *llmfit* dumps an overwhelming list of nearly 500 uncurated models into the console, making it hard to find the actual SOTA leaders. `LLM-Surgeon` replaces that raw list with **7 structured, high-signal SOTA sections (28 curated models)**, adds **4K-to-32K context degradation curves**, and introduces an **interactive real-time token simulator**.
 3. **Powered by [Artificial Analysis](https://artificialanalysis.ai/models/open-source) Multi-Scale Benchmarks:** We integrated the latest **Artificial Analysis Progress Index v1** and **Openness Index** metrics across **all 4 parameter scales**:
    - **Tiny Models (`<=4B`):** `K2 Horizon 3.7B`, `Gemma 3 4B / Qwen 3 4B`
    - **Small Models (`4B-40B`):** `Nanbeige 4.3-33B`, `Qwen 3.6 27B`, `K2 Horizon MoVA 36B-A4B`, `Muse Glimmer 30B`, `K2 Horizon 7B`, `Qwen 3.6 35B-A3B`, `G2v3-39A5B`, `Gemma 4 31B`
@@ -169,6 +169,7 @@ npx github:Leonel59/LLM-SURGEON
 | Command | Description |
 | :--- | :--- |
 | `llm-surgeon` | Runs the animated 6-stage ASCII scanner + Full Diagnostic + Interactive Lab |
+| `llm-surgeon --version` | Prints the CLI version dynamically read from `package.json` |
 | `llm-surgeon --help` | Displays the quick command reference |
 | `llm-surgeon --fast` | Skips the boot animation and prints the full diagnostic report instantly |
 | `llm-surgeon --simulate=1vs13` | Runs a head-to-head real-time token streaming duel (`Model #1` vs `Model #13`) |
@@ -176,10 +177,12 @@ npx github:Leonel59/LLM-SURGEON
 | `llm-surgeon --security-audit` | Prints the Zero-Trust Security Certificate and live **SHA-256** source hashes |
 | `llm-surgeon --offline` | Strictly disables even local `127.0.0.1` checks for Ollama / LM Studio |
 | `llm-surgeon --export` | Exports `DIAGNOSTICO-QUIRURGICO-IA.md` (PII-redacted) into the current directory |
+| `llm-surgeon --no-export` | Disables automatic Markdown report export |
+| `llm-surgeon --no-prompt` | Runs non-interactively (useful for scripts and CI) |
 
 ### Inside the Interactive Laboratory (`[06]`)
 Once the scan completes, the terminal stays open in an interactive laboratory loop:
-- **Type `[1]` to `[22]` (or press `[s]`):** Simulate **any** of the 22 SOTA models in real time at the exact `ms/token` decode cadence and `TTFT` prefill latency calculated for your hardware. You can also test a specific quantization (`Q8_0`, `Q6_K`, `Q5_K_M`, `Q4_K_M`, `IQ4_XS`, `Q3_K_M`) or simulate with your current background apps open (`live`).
+- **Type `[1]` to `[28]` (or press `[s]`):** Simulate **any** of the 28 SOTA models in real time at the exact `ms/token` decode cadence and `TTFT` prefill latency calculated for your hardware. You can also test a specific quantization (`Q8_0`, `Q6_K`, `Q5_K_M`, `Q4_K_M`, `IQ4_XS`, `Q3_K_M`) or simulate with your current background apps open (`live`).
 - **Type `1 vs 13` (Duel Mode):** Watch two models stream side-by-side sequentially (e.g., a 100% GPU `7B` model at `~61.7 tok/s` vs a `36B-A4B MoE` hybrid model at `~24.6 tok/s`, or a `33B Dense` model offloading to DDR5 at `~4.3 tok/s`).
 - **Press `[q]`:** Inspect the 6 quantization profiles for any chosen model.
 - **Press `[l]`:** Display the **Artificial Analysis (`Small 4B-40B` & `Tiny <=4B`) Leaderboard** matched to your specs.
@@ -196,11 +199,22 @@ Running a hardware diagnostic tool in your terminal requires **verifiable crypto
 3. **`[CWE-78 IMMUNE]` No Shell Execution:** `execSync`, `eval()`, and `shell: true` are strictly banned and enforced by static unit tests. All hardware queries use `execFileSync` with isolated argument arrays and a strict binary allowlist.
 4. **`[NO-PII PRIVACY]` Automatic Path Redaction:** Hardware serial numbers, MAC addresses, and hostnames are never read. OS user paths (`C:\Users\YourName\...` or `/home/yourname/...`) are automatically redacted to `~/...` so you can safely share terminal screenshots anywhere.
 
-Verify all 7 security and style assertions yourself in `< 100ms`:
+Verify all automated security, physics, and style assertions yourself in `< 200ms`:
 ```bash
 npm test
 npm run security:audit
 ```
+
+---
+
+## [06] Analytical Formulas, Known Limitations & Reproducibility
+
+For transparency and academic reproducibility:
+
+- **Effective weight footprint (GiB):** `W(m, q) = (P_total * 1e9 * (bpw_q / 8)) / 1024^3 + O_emb + O_vis`
+- **GQA KV-cache memory (GiB):** `KV(m, C, b) = (2 * L * H_kv * D_h * C * b) / 1024^3` (`b = 2` for FP16, `b = 1.05` for `Q8_0` KV cache)
+- **Known limitations:** Multi-Head Latent Attention (MLA) models are currently approximated with the GQA formula; embedding/output overhead (`0.22`/`0.35` GiB), PCIe sync latency, and SSD swap penalties (`Tier D`) use documented heuristics; media entries (`FLUX.1`, `Whisper`) use fixed heuristic estimates; physical DIMM SMBIOS/CIM probing runs on Windows (`win32`) and dedicated GPU probing currently uses `nvidia-smi`.
+- **Validation protocol:** See [`docs/REPRODUCIBILITY.md`](./docs/REPRODUCIBILITY.md) for step-by-step instructions to compare analytical predictions against real Ollama, LM Studio, or `llama-bench` measurements.
 
 ---
 ---
@@ -218,7 +232,7 @@ npm run security:audit
 `LLM-Surgeon` nacio combinando lo mejor de tres grandes herramientas del ecosistema de IA local y superando las limitaciones de cada una:
 
 1. **Basado en la curaduria de [CanIRun.ai](https://canirun.ai/):** Adoptamos su enfoque de mostrar los mejores modelos **organizados por secciones practicas** en vez de listas caoticas. Sin embargo, como *CanIRun.ai* vive en el navegador web, no puede detectar cuanta VRAM real te queda libre, que aplicaciones de Windows (WDDM) te estan robando memoria grafica en segundo plano, ni la reserva UMA de tu grafica integrada.
-2. **Mejorando el enfoque en terminal de [llmfit](https://www.llmfit.org/):** Adoptamos la lectura directa desde consola, pero resolvimos el gran defecto de *llmfit*: escupir una lista gigante de casi 500 modelos donde uno pierde tiempo buscando. `LLM-Surgeon` filtra el ruido en **6 secciones SOTA de alto impacto**, calcula curvas de contexto de `4K a 32K` y anade un **simulador interactivo en vivo**.
+2. **Mejorando el enfoque en terminal de [llmfit](https://www.llmfit.org/):** Adoptamos la lectura directa desde consola, pero resolvimos el gran defecto de *llmfit*: escupir una lista gigante de casi 500 modelos donde uno pierde tiempo buscando. `LLM-Surgeon` filtra el ruido en **7 secciones SOTA de alto impacto (28 modelos curados)**, calcula curvas de contexto de `4K a 32K` y anade un **simulador interactivo en vivo**.
 3. **Potenciado con metricas Multi-Escala de [Artificial Analysis](https://artificialanalysis.ai/models/open-source):** Incorporamos los modelos mas nuevos y sus puntajes oficiales (*Progress Index v1* y *Openness Index*) a traves de **las 4 escalas de parametros**:
    - **Tiny Models (`<=4B`):** `K2 Horizon 3.7B`, `Gemma 3 4B / Qwen 3 4B`
    - **Small Models (`4B-40B`):** `Nanbeige 4.3-33B`, `Qwen 3.6 27B`, `K2 Horizon MoVA 36B-A4B`, `Muse Glimmer 30B`, `K2 Horizon 7B`, `Qwen 3.6 35B-A3B`, `G2v3-39A5B`, `Gemma 4 31B`
@@ -290,7 +304,7 @@ npx github:Leonel59/LLM-SURGEON
 3. **Diagnostico por Secciones SOTA (`[03]`) y Leaderboard Artificial Analysis (`[04]`):**
    - Calcula para cada modelo el **Quant Ideal** (`Q8_0` a `Q3_K_M`), peso exacto de **KV-Cache (GQA)**, reparto de capas entre GPU y RAM (`n_gpu_layers`), velocidad de **Prefill (`TTFT`)** y **Decode (`tok/s`)**, y la curva de degradacion desde `4K` hasta `32K` de contexto.
 4. **Laboratorio Interactivo en Consola (`[06]`):**
-   - Simula en tiempo real cualquiera de los **22 modelos recomendados** (`[1]` al `[22]`), permite hacer **duelos comparativos** (ej. `1 vs 13` o `4 vs 17`), inspeccionar las 6 cuantizaciones de cualquier modelo (`[q]`), o lanzar un benchmark real contra tus modelos descargados en Ollama/LM Studio (`[r]`).
+   - Simula en tiempo real cualquiera de los **28 modelos recomendados** (`[1]` al `[28]`), permite hacer **duelos comparativos** (ej. `1 vs 13` o `4 vs 17`), inspeccionar las 6 cuantizaciones de cualquier modelo (`[q]`), o lanzar un benchmark real contra tus modelos descargados en Ollama/LM Studio (`[r]`).
 
 ---
 

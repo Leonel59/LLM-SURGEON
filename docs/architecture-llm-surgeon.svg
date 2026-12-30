@@ -99,7 +99,7 @@
   <!-- ZERO-TRUST SECURITY FOUNDATION BAR -->
   <rect x="42" y="346" width="1116" height="54" rx="8" fill="#0f172a"/>
   <text x="64" y="370" fill="#38bdf8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.2" font-weight="700" letter-spacing="1.2">ZERO-TRUST &amp; VERIFICATION LAYER (src/security/ · test/*.test.js)</text>
-  <text x="64" y="388" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">CWE-78 Allowlist  ·  Loopback-Only Firewall  ·  Auto PII Redaction  ·  SHA-256 Integrity  ·  13/13 Automated Tests Passing</text>
+  <text x="64" y="388" fill="#e2e8f0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">CWE-78 Allowlist  ·  Loopback-Only Firewall  ·  Auto PII Redaction  ·  SHA-256 Integrity  ·  Automated CI Test Suite</text>
 
   <!-- Footer -->
   <text x="42" y="422" fill="#64748b" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">Luis Leonel Mejía Romero · Independent Researcher · github.com/Leonel59/LLM-SURGEON</text>

@@ -29,6 +29,9 @@ import {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const PKG_VERSION = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, '..', 'package.json'), 'utf8')
+).version;
 
 /**
  * Devuelve los tokens de muestra adaptados a la categoria y arquitectura del modelo elegido (Cero emojis)
@@ -173,7 +176,7 @@ async function simulateSingleModelRealtime(ev, hardware, quantOverrideId = null,
 }
 
 /**
- * Muestra la lista numerada de los 22 modelos SOTA para que el usuario elija cual simular o inspeccionar
+ * Muestra la lista numerada de los modelos SOTA del catalogo para que el usuario elija cual simular o inspeccionar
  */
 function printCompactModelSelectorList(sortedEvaluations) {
   console.log(`\n  ${ANSI.brightCyan}${ANSI.bold}[LISTA] CATALOGO DE MODELOS RECOMENDADOS DISPONIBLES PARA SELECCION [1 - ${sortedEvaluations.length}]:${ANSI.reset}`);
@@ -304,7 +307,7 @@ async function main() {
   const args = process.argv.slice(2);
 
   if (args.includes('--version') || args.includes('-v')) {
-    console.log('llm-surgeon v2.0.0 (Zero-Dependency Surgical AI Hardware Diagnostic CLI)');
+    console.log(`llm-surgeon v${PKG_VERSION} (Zero-Dependency Surgical AI Hardware Diagnostic CLI)`);
     return;
   }
 
@@ -468,7 +471,7 @@ async function main() {
           `  ${ANSI.brightCyan}│${ANSI.reset}  ${ANSI.bold}${ANSI.brightCyan}[l]${ANSI.reset} Ver Leaderboard Artificial Analysis (Small 4B-40B & Tiny <=4B) frente a tu Portatil            ${ANSI.brightCyan}│${ANSI.reset}`
         );
         console.log(
-          `  ${ANSI.brightCyan}│${ANSI.reset}  ${ANSI.bold}${ANSI.brightMagenta}[b]${ANSI.reset} Benchmark Fisico de Estres del Bus Dual-Channel DDR5-5600                                     ${ANSI.brightCyan}│${ANSI.reset}`
+          `  ${ANSI.brightCyan}│${ANSI.reset}  ${ANSI.bold}${ANSI.brightMagenta}[b]${ANSI.reset} Benchmark Fisico de Estres del Bus ${hardware.ram.memType}-${hardware.ram.speedMTs} (${hardware.ram.channels} ch)                                     ${ANSI.brightCyan}│${ANSI.reset}`
         );
         if (runtimes.allDownloadedModels.length > 0) {
           console.log(

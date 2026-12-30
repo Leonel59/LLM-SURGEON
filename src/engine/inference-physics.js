@@ -343,10 +343,10 @@ export function evaluateModelOnHardware(model, hardware, downloadedModels = []) 
     behaviorVerdict = `ALERTA DE PROCESOS EN SEGUNDO PLANO: Ahora mismo desborda ${selectedEval.liveState.ramSpillGiB} GB a RAM porque tienes ${gpu.usedGiB} GB de VRAM ocupados (${selectedEval.liveState.decodeTokPerSec} tok/s). Si cierras apps de fondo (${gpu.closableApps.slice(0, 3).join(', ')}), entra 100% en VRAM y sube a ${selectedEval.cleanState.decodeTokPerSec} tok/s.`;
     optimizationTip = `Libera los ~${gpu.reclaimableMiB} MiB de VRAM parásita antes de cargarlo o usa cuantización IQ4_XS.`;
   } else if (model.isMoE) {
-    behaviorVerdict = `ARQUITECTURA MoE HÍBRIDA: Aloja ${selectedEval.cleanState.vramUsedGiB} GB en tu RTX 5050 y ${selectedEval.cleanState.ramSpillGiB} GB en tus 32GB DDR5-5600 Dual-Channel. Como solo activa ${model.paramsActiveB}B parámetros por token, vuela a ~${selectedEval.cleanState.decodeTokPerSec} tok/s pese a tener 30B totales.`;
-    optimizationTip = `Aprovecha tus 2 canales DDR5-5600 (${ram.theoreticalBandwidthGBs} GB/s). Ejecuta con --n-gpu-layers ${selectedEval.cleanState.gpuLayers} y --flash-attn.`;
+    behaviorVerdict = `ARQUITECTURA MoE HÍBRIDA: Aloja ${selectedEval.cleanState.vramUsedGiB} GB en ${gpu.name} y ${selectedEval.cleanState.ramSpillGiB} GB en ${ram.physicalHardwareGB}GB ${ram.memType}-${ram.speedMTs} (${ram.channelTopology}). Como solo activa ${model.paramsActiveB}B de ${model.paramsTotalB}B parámetros por token, estima ~${selectedEval.cleanState.decodeTokPerSec} tok/s.`;
+    optimizationTip = `Aprovecha ${ram.channels} canales ${ram.memType}-${ram.speedMTs} (${ram.theoreticalBandwidthGBs} GB/s pico). Ejecuta con --n-gpu-layers ${selectedEval.cleanState.gpuLayers} y --flash-attn.`;
   } else {
-    behaviorVerdict = `MODO OFFLOADING HÍBRIDO (GPU + DDR5): El modelo (${selectedEval.weightsGiB} GB) supera los 8GB físicos de tu RTX 5050. Carga ${selectedEval.cleanState.gpuLayers}/${model.layers} capas (${selectedEval.cleanState.gpuLayerPct}%) en VRAM y las ${selectedEval.cleanState.cpuLayers} restantes en tu RAM DDR5 a ~${selectedEval.cleanState.decodeTokPerSec} tok/s.`;
+    behaviorVerdict = `MODO OFFLOADING HÍBRIDO (GPU + RAM): El modelo (${selectedEval.weightsGiB} GB) supera los ${gpu.totalGiB} GB físicos de ${gpu.name}. Carga ${selectedEval.cleanState.gpuLayers}/${model.layers} capas (${selectedEval.cleanState.gpuLayerPct}%) en VRAM y las ${selectedEval.cleanState.cpuLayers} restantes en ${ram.memType} a ~${selectedEval.cleanState.decodeTokPerSec} tok/s.`;
     optimizationTip = `Úsalo para tareas donde priorices máxima inteligencia sobre velocidad instantánea, o bájalo a Q3_K_M para meter más capas en GPU.`;
   }
 

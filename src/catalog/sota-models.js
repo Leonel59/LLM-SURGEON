@@ -74,7 +74,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run k2-horizon:7b',
     lmsModel: 'LLM360/K2-Horizon-7B-GGUF',
     surgicalSummary:
-      'La revelacion de Artificial Analysis: con solo 7B de parametros alcanza 263 puntos en el Progress Index (superando a modelos de 31B-35B), y cabe 100% dentro de los 8GB de VRAM de tu RTX 5050 volando a ~61 tok/s.'
+      'Con solo 7.2B parametros alcanza 263 puntos en el Progress Index (superando a varios modelos de 31B-35B) y cabe 100% dentro de 8GB de VRAM en cuantizacion Q4_K_M.'
   },
   {
     id: 'k2-horizon-mova-36b-a4b',
@@ -97,7 +97,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run k2-horizon-mova:36b-a4b',
     lmsModel: 'LLM360/K2-Horizon-MoVA-36B-A4B-GGUF',
     surgicalSummary:
-      'Alcanza 281 en el Progress Index de Artificial Analysis. Aunque tiene 36B parametros totales (se aloja entre tus 8GB VRAM + tus 32GB DDR5-5600), solo activa 4B por cada token, dandote ~24.6 tok/s en tu portatil.'
+      'Alcanza 281 en el Progress Index de Artificial Analysis. Aunque suma 36B parametros totales, solo activa 4B por token, permitiendo inferencia hibrida GPU + RAM eficiente.'
   },
   {
     id: 'qwen3.6-35b-a3b',
@@ -120,7 +120,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run qwen3.6:35b-a3b',
     lmsModel: 'Qwen/Qwen3.6-35B-A3B-GGUF',
     surgicalSummary:
-      'La evolucion directa de Qwen en arquitectura MoE (261 Progress Index en modo razonamiento y 246 en modo no-razonador). Solo activa 3B de sus 35B parametros por token, logrando ~26.9 tok/s usando tu RAM DDR5 Dual-Channel + RTX 5050.'
+      'Arquitectura MoE de Qwen (261 Progress Index en modo razonamiento y 246 en modo directo). Solo activa 3B de sus 35B parametros por token en ejecucion hibrida GPU + RAM.'
   },
   {
     id: 'g2v3-39a5b',
@@ -143,7 +143,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run g2v3:39b-a5b',
     lmsModel: 'OpenWeights/G2v3-39A5B-GGUF',
     surgicalSummary:
-      'El modelo de mayor conteo de parametros de la tabla Small Models (39B) en Artificial Analysis (PI: 257). En cuantizacion IQ4_XS (~20.1 GB) cabe dentro de tus 32GB de RAM + 8GB VRAM sin tocar el disco SSD y mueve solo 5B por token.'
+      'El modelo de mayor conteo de parametros de la tabla Small Models (39B) en Artificial Analysis (PI: 257). En cuantizacion IQ4_XS (~20.1 GB) cabe en sistemas con 32GB RAM + GPU dedicada moviendo 5B activos por token.'
   },
   {
     id: 'qwen3.6-27b-xhigh',
@@ -166,7 +166,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run qwen3.6:27b',
     lmsModel: 'Qwen/Qwen3.6-27B-Instruct-GGUF',
     surgicalSummary:
-      'Con 303 puntos en el Progress Index (xhigh) y 290 (medium), supera a modelos de mas de 100B. En tu portatil pesa ~14.4 GB en IQ4_XS: carga 34% en la RTX 5050 y 66% en tu DDR5-5600 (~5.4 tok/s, ideal para consultas profundas sin prisa).'
+      'Con 303 puntos en el Progress Index (xhigh) y 290 (medium). En IQ4_XS (~14.4 GB) requiere offloading parcial a RAM en GPUs de 8GB-12GB.'
   },
   {
     id: 'nanbeige4.3-33b',
@@ -189,7 +189,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run nanbeige4.3:33b',
     lmsModel: 'Nanbeige/Nanbeige4.3-33B-GGUF',
     surgicalSummary:
-      'El lider #1 absoluto en Artificial Analysis Small Models (PI: 305). Al ser un modelo denso de 33B (~17.3 GB en IQ4_XS), cabe gracias a tus 32GB de RAM DDR5, corriendo a ~4.3 tok/s para tareas de razonamiento extremo.'
+      'Lider #1 en Artificial Analysis Small Models (PI: 305). Al ser un modelo denso de 33B (~17.3 GB en IQ4_XS), en equipos de 32GB RAM opera con offloading intensivo hacia memoria del sistema.'
   },
   {
     id: 'muse-glimmer-30b',
@@ -212,7 +212,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run muse-glimmer:30b',
     lmsModel: 'meta-llama/Muse-Glimmer-30B-GGUF',
     surgicalSummary:
-      'El modelo mas abierto de la tabla de Artificial Analysis (Openness Index 44, Progress Index 267). En cuantizacion IQ4_XS (~15.8 GB) aprovecha tus 32GB DDR5 + 8GB VRAM.'
+      'El modelo mas abierto de la tabla de Artificial Analysis (Openness Index 44, Progress Index 267). En cuantizacion IQ4_XS (~15.8 GB) aprovecha memoria RAM Dual-Channel + GPU dedicada.'
   },
   {
     id: 'gemma4-31b',
@@ -235,7 +235,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run gemma4:31b',
     lmsModel: 'google/gemma-4-31b-it-GGUF',
     surgicalSummary:
-      'La nueva generacion Gemma 4 de Google en el segmento 4B-40B (Progress Index 254). Requiere usar tus 32GB de RAM DDR5 en modo hibrido (~16.3 GB en IQ4_XS).'
+      'La nueva generacion Gemma 4 de Google en el segmento 4B-40B (Progress Index 254). En equipos con menos de 24GB VRAM requiere modo hibrido GPU + RAM (~16.3 GB en IQ4_XS).'
   },
   {
     id: 'k2-horizon-3.7b',
@@ -258,7 +258,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run k2-horizon:3.7b',
     lmsModel: 'LLM360/K2-Horizon-3.7B-GGUF',
     surgicalSummary:
-      'Lider de la pestana Tiny Models (<=4B) en Artificial Analysis. Tan ligero que tu RTX 5050 puede correrlo en cuantizacion Q6_K/Q8_0 sin perdida alguna a mas de 80 tokens/segundo.'
+      'Lider de la categoria Tiny Models (<=4B) en Artificial Analysis. Muy ligero para ejecutarse 100% en GPU en cuantizacion Q6_K/Q8_0 incluso en portatiles con 4GB-8GB de VRAM.'
   },
 
   // ==================== 1. CODING & AGENTS ====================
@@ -283,7 +283,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run qwen2.5-coder:7b',
     lmsModel: 'Qwen/Qwen2.5-Coder-7B-Instruct-GGUF',
     surgicalSummary:
-      'El estandar de oro en 7B-8B para programar en IDE. Gracias a sus solo 4 cabezas KV (GQA agresivo), su KV Cache consume poquisima VRAM permitiendo contextos enormes sin ahogar tu RTX 5050.'
+      'Estandar de referencia en 7B-8B para programar en IDE. Gracias a sus solo 4 cabezas KV (GQA), su KV Cache consume poca VRAM permitiendo contextos largos en GPUs de 8GB+.'
   },
   {
     id: 'qwen3-8b',
@@ -306,7 +306,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run qwen3:8b',
     lmsModel: 'Qwen/Qwen3-8B-GGUF',
     surgicalSummary:
-      'Modo dual: responde al instante en consultas simples o activa razonamiento paso a paso (/think) para algoritmos dificiles entrando 100% en tus 8GB de VRAM.'
+      'Modo dual: responde al instante en consultas simples o activa razonamiento paso a paso (/think) para algoritmos complejos cabiendo 100% en 8GB de VRAM (Q4_K_M).'
   },
   {
     id: 'qwen3-30b-a3b',
@@ -329,7 +329,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run qwen3:30b-a3b',
     lmsModel: 'Qwen/Qwen3-30B-A3B-GGUF',
     surgicalSummary:
-      'Pesa ~17.5 GB en Q4_K_M (usa tus 8GB VRAM + ~11GB de tu DDR5-5600), pero por cada token SOLO activa 3.3B parametros. Te da cerebro de 30B a ~26 tok/s.'
+      'Pesa ~17.5 GB en Q4_K_M (distribuye pesos entre VRAM y RAM), pero por cada token solo activa 3.3B parametros gracias a su arquitectura MoE.'
   },
   {
     id: 'qwen2.5-coder-14b',
@@ -352,7 +352,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run qwen2.5-coder:14b',
     lmsModel: 'Qwen/Qwen2.5-Coder-14B-Instruct-GGUF',
     surgicalSummary:
-      'En 8GB de VRAM no cabe en Q4_K_M completo (~8.9 GB), por lo que reparte ~67% de capas en tu RTX 5050 y ~33% en tu RAM DDR5 a ~14 tok/s.'
+      'En 8GB de VRAM no cabe en Q4_K_M completo (~8.9 GB), por lo que reparte capas entre GPU y RAM del sistema mediante offloading parcial.'
   },
 
   // ==================== 2. REASONING & MATH ====================
@@ -377,7 +377,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run deepseek-r1:7b',
     lmsModel: 'lmstudio-community/DeepSeek-R1-Distill-Qwen-7B-GGUF',
     surgicalSummary:
-      'Destilado de DeepSeek-R1. Corre 100% dentro de la VRAM de tu RTX 5050 a casi 60 tok/s, vital porque genera cadenas largas de <think> antes de responder.'
+      'Destilado de DeepSeek-R1. Cabe 100% dentro de 8GB de VRAM (Q4_K_M), clave porque genera cadenas largas de <think> antes de responder.'
   },
   {
     id: 'deepseek-r1-14b',
@@ -400,7 +400,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run deepseek-r1:14b',
     lmsModel: 'lmstudio-community/DeepSeek-R1-Distill-Qwen-14B-GGUF',
     surgicalSummary:
-      'Salto notable en logica matematica y arquitectura de sistemas frente al 7B. Corre en modo hibrido con offloading parcial a tu DDR5 Dual-Channel.'
+      'Salto notable en logica matematica y arquitectura de sistemas frente al 7B. En GPUs de 8GB corre en modo hibrido con offloading parcial a RAM.'
   },
 
   // ==================== 3. GENERAL & MULTILINGUAL ====================
@@ -448,7 +448,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run gemma3:12b',
     lmsModel: 'google/gemma-3-12b-it-GGUF',
     surgicalSummary:
-      'Excelente calidad de redaccion y espanol. Con cuantizacion IQ4_XS (~6.5 GB) y cerrando apps de fondo, mete mas del 80% de sus capas en tu RTX 5050.'
+      'Excelente calidad de redaccion y espanol. Con cuantizacion IQ4_XS (~6.5 GB) logra alojar la mayoria de capas en GPUs de 8GB de VRAM.'
   },
   {
     id: 'gemma3-4b',
@@ -497,7 +497,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ollama run qwen2.5vl:7b',
     lmsModel: 'Qwen/Qwen2.5-VL-7B-Instruct-GGUF',
     surgicalSummary:
-      'El mejor modelo abierto para leer capturas de codigo, tablas PDF, facturas y pantallas UI. Incluye el codificador visual (mmproj ~650 MB) dentro de tus 8GB de VRAM.'
+      'El modelo abierto destacado para leer capturas de codigo, tablas PDF, facturas y pantallas UI. Incluye el codificador visual (mmproj ~650 MB) dentro del calculo de VRAM.'
   },
   {
     id: 'minicpm-v-2.6',
@@ -547,7 +547,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'ComfyUI / Forge: flux1-schnell-Q4_K_S.gguf',
     lmsModel: 'city96/FLUX.1-schnell-gguf',
     surgicalSummary:
-      'En formato NF4 o GGUF Q4_K_S (~6.8 GB) + Text Encoder T5 en tus 32GB de RAM DDR5, genera imagenes fotorrealistas en 4 pasos (~6.6s por imagen 1024x1024).'
+      'En formato NF4 o GGUF Q4_K_S (~6.8 GB) + Text Encoder T5 en RAM del sistema, genera imagenes en 4 pasos en GPUs con >=8GB VRAM (nota: estimacion heuristica).'
   },
   {
     id: 'whisper-large-v3-turbo',
@@ -571,7 +571,7 @@ export const SOTA_MODELS = [
     ollamaCmd: 'faster-whisper / whisper.cpp large-v3-turbo',
     lmsModel: 'ggerganov/whisper.cpp (ggml-large-v3-turbo)',
     surgicalSummary:
-      'Ocupa apenas ~1.5 GB de VRAM en FP16 y transcribe 1 hora de audio en espanol en menos de 45 segundos en tu RTX 5050.'
+      'Ocupa ~1.55 GB de VRAM en FP16 para transcripcion de voz multilingue acelerada por GPU (nota: estimacion heuristica).'
   },
 
   // ==================== 6. ARTIFICIAL ANALYSIS MEDIUM (40B-150B) & LARGE FRONTIER (>150B) ====================

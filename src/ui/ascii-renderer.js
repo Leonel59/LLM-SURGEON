@@ -83,6 +83,7 @@ export function formatTierBadge(tier, fitPct) {
   if (tier === 'S') return `${ANSI.bgCyan}${ANSI.bold} TIER S  :: ${fitPct}% FIT ${ANSI.reset}`;
   if (tier === 'A') return `${ANSI.bgBlue}${ANSI.bold} TIER A  :: ${fitPct}% FIT ${ANSI.reset}`;
   if (tier === 'B') return `${ANSI.bgYellow}${ANSI.bold} TIER B  :: ${fitPct}% FIT ${ANSI.reset}`;
+  if (tier === 'D') return `${ANSI.bgRed}${ANSI.bold} TIER D  :: ${fitPct}% FIT ${ANSI.reset}`;
   return `${ANSI.bgRed}${ANSI.bold} TIER C  :: ${fitPct}% FIT ${ANSI.reset}`;
 }
 
@@ -268,7 +269,7 @@ export function renderLocalRuntimesPanel(runtimes) {
       `\n  ${ANSI.brightYellow}[i] Estado de Modelos en Disco:${ANSI.reset} Actualmente tienes ${ANSI.bold}0 modelos GGUF descargados${ANSI.reset} en este portatil.`
     );
     console.log(
-      `      ${ANSI.white}En el laboratorio final puedes simular en vivo cualquiera de los 22 modelos SOTA antes de descargarlos.${ANSI.reset}`
+      `      ${ANSI.white}En el laboratorio final puedes simular en vivo cualquiera de los modelos SOTA del catalogo antes de descargarlos.${ANSI.reset}`
     );
   }
   console.log('');
@@ -280,7 +281,7 @@ export function renderLocalRuntimesPanel(runtimes) {
 export function renderCuratedEvaluations(categories, evaluations, hardware) {
   console.log(`${ANSI.bgBlue}${ANSI.bold} [03] DIAGNOSTICO POR SECCIONES: MEJORES IA DEL MERCADO FRENTE A TU PORTATIL ${ANSI.reset}`);
   console.log(
-    `${ANSI.white}Leyenda Barra VRAM (8 GB): [${ANSI.brightRed}▓ OS/WDDM${ANSI.white} | ${ANSI.brightCyan}█ Pesos IA${ANSI.white} | ${ANSI.brightYellow}▒ KV-Cache 8K + Buffer${ANSI.white} | ${ANSI.gray}░ VRAM Libre${ANSI.white}]${ANSI.reset}\n`
+    `${ANSI.white}Leyenda Barra VRAM (${hardware.gpu.totalGiB} GB): [${ANSI.brightRed}▓ OS/WDDM${ANSI.white} | ${ANSI.brightCyan}█ Pesos IA${ANSI.white} | ${ANSI.brightYellow}▒ KV-Cache 8K + Buffer${ANSI.white} | ${ANSI.gray}░ VRAM Libre${ANSI.white}]${ANSI.reset}\n`
   );
 
   for (const cat of categories) {
@@ -426,16 +427,16 @@ export function renderArtificialAnalysisLeaderboard(evaluations, hardware) {
 
   console.log(`\n  ${ANSI.brightCyan}${ANSI.bold}[LECTURA QUIRURGICA MULTI-ESCALA DE ARTIFICIAL ANALYSIS PARA TU EQUIPO]:${ANSI.reset}`);
   console.log(
-    `  * ${ANSI.brightGreen}Tiny (<=4B) & Small (7B-8B) [100% GPU]:${ANSI.reset} ${ANSI.bold}K2 Horizon 7B (PI: 263)${ANSI.reset} y ${ANSI.bold}K2 Horizon 3.7B (PI: 218)${ANSI.reset} corren 100% en tu RTX 5050 a 60-80 tok/s.`
+    `  * ${ANSI.brightGreen}Tiny (<=4B) & Small (7B-8B) [100% GPU]:${ANSI.reset} Evaluados contra ${hardware.gpu.cleanModeFreeGiB} GB VRAM libres en ${hardware.gpu.name}.`
   );
   console.log(
-    `  * ${ANSI.brightCyan}Small MoE (30B-39B) [Hibrido Ideal GPU+DDR5]:${ANSI.reset} ${ANSI.bold}K2 Horizon MoVA 36B-A4B (PI: 281)${ANSI.reset} y ${ANSI.bold}Qwen 3.6 35B-A3B (PI: 261)${ANSI.reset} vuelan a 24-27 tok/s en tus 32GB DDR5 + 8GB VRAM.`
+    `  * ${ANSI.brightCyan}Small MoE (30B-39B) [Hibrido GPU+RAM]:${ANSI.reset} Activan 3B-5B por token repartiendo pesos entre VRAM y ${hardware.ram.physicalHardwareGB}GB ${hardware.ram.memType}-${hardware.ram.speedMTs}.`
   );
   console.log(
-    `  * ${ANSI.brightYellow}Small Denso (27B-33B) [Limite de tu RAM]:${ANSI.reset} ${ANSI.bold}Nanbeige 4.3-33B (PI: 305)${ANSI.reset} y ${ANSI.bold}Qwen 3.6 27B (PI: 303)${ANSI.reset} son el techo maximo que cabe en tus 32GB sin swap (~4.3-5.4 tok/s).`
+    `  * ${ANSI.brightYellow}Small Denso (27B-33B) [Offload RAM]:${ANSI.reset} Evaluados frente a tu ancho de banda efectivo de ${hardware.ram.effectiveLlmBandwidthGBs} GB/s (${hardware.ram.channelTopology}).`
   );
   console.log(
-    `  * ${ANSI.brightRed}Medium (40B-150B) & Large (>150B) [Kimi K3.1 Pro, DeepSeek V4.1 Flash, GLM-5.3, Llama 70B]:${ANSI.reset} Exigen entre 42GB y 140GB+ de RAM/VRAM; en equipos de 64GB-192GB se habilitan automaticamente.\n`
+    `  * ${ANSI.brightRed}Medium (40B-150B) & Large (>150B):${ANSI.reset} Requieren entre ~42GB y 140GB+ de RAM/VRAM combinada; en equipos de 64GB-192GB se habilitan automaticamente.\n`
   );
 }
 
@@ -494,15 +495,27 @@ export function renderExecutiveSummaryTable(evaluations, hardware) {
     );
   });
 
-  console.log(`\n  ${ANSI.brightYellow}${ANSI.bold}[PODIO QUIRURGICO DEFINITIVO PARA TU PORTATIL]:${ANSI.reset}`);
-  console.log(
-    `  [1] ${ANSI.brightGreen}${ANSI.bold}Mejor 100% en tus 8GB VRAM:${ANSI.reset} ${ANSI.white}K2 Horizon 7B (PI: 263)${ANSI.reset} y ${ANSI.white}Qwen 2.5 Coder 7B (Q4_K_M)${ANSI.reset} -> ~60 tok/s con hasta 73K-75K de contexto en Q8_0.`
-  );
-  console.log(
-    `  [2] ${ANSI.brightCyan}${ANSI.bold}Mejor Hibrido MoE (GPU + 32GB DDR5):${ANSI.reset} ${ANSI.white}K2 Horizon MoVA 36B-A4B (PI: 281)${ANSI.reset} y ${ANSI.white}Qwen 3.6 35B-A3B (PI: 261)${ANSI.reset} -> Inteligencia de 35B-36B corriendo a ~25-27 tok/s.`
-  );
-  console.log(
-    `  [3] ${ANSI.brightMagenta}${ANSI.bold}Mejor Multimodal / Vision:${ANSI.reset} ${ANSI.white}Qwen 3-VL 8B / Qwen 2.5-VL 7B${ANSI.reset} -> Entra completo (modelo + proyector ViT) en tus 8GB de VRAM a ~47 tok/s.\n`
-  );
+  const bestFullGpu = sorted.find((e) => !e.model.isWorkloadType && e.cleanState.gpuLayerPct === 100);
+  const bestMoE = sorted.find((e) => e.model.isMoE && e.tier !== 'D');
+  const bestVision = sorted.find((e) => e.model.category === 'vision' && e.tier !== 'D');
+
+  console.log(`\n  ${ANSI.brightYellow}${ANSI.bold}[PODIO QUIRURGICO DEFINITIVO PARA ${hardware.gpu.name.toUpperCase()}]:${ANSI.reset}`);
+  if (bestFullGpu) {
+    console.log(
+      `  [1] ${ANSI.brightGreen}${ANSI.bold}Mejor 100% en VRAM (${hardware.gpu.cleanModeFreeGiB}GB libres):${ANSI.reset} ${ANSI.white}${bestFullGpu.model.name} (${bestFullGpu.selectedQuant.id})${ANSI.reset} -> ~${bestFullGpu.cleanState.decodeTokPerSec} tok/s (hasta ${Math.round(bestFullGpu.maxCtxQ8Clean / 1024)}K ctx en Q8_0).`
+    );
+  }
+  if (bestMoE) {
+    console.log(
+      `  [2] ${ANSI.brightCyan}${ANSI.bold}Mejor Hibrido MoE (GPU + RAM):${ANSI.reset} ${ANSI.white}${bestMoE.model.name} (${bestMoE.selectedQuant.id})${ANSI.reset} -> ~${bestMoE.cleanState.decodeTokPerSec} tok/s (${bestMoE.cleanState.gpuLayerPct}% GPU).`
+    );
+  }
+  if (bestVision) {
+    console.log(
+      `  [3] ${ANSI.brightMagenta}${ANSI.bold}Mejor Multimodal / Vision:${ANSI.reset} ${ANSI.white}${bestVision.model.name} (${bestVision.selectedQuant.id})${ANSI.reset} -> ~${bestVision.cleanState.decodeTokPerSec} tok/s (${bestVision.cleanState.gpuLayerPct}% GPU).\n`
+    );
+  } else {
+    console.log('');
+  }
   return sorted;
 }
